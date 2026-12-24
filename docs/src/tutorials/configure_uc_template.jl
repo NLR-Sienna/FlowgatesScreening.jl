@@ -17,7 +17,12 @@ initial_time =
     only(
         filter(k -> k.name == "max_active_power", PSY.get_time_series_keys(load)),
     ).initial_timestamp
-inputs = (; initial_time, duration = Hour(24), optimizer = tutorial_optimizer())
+inputs = (;
+    initial_time,
+    duration = Hour(24),
+    horizon = Hour(24),
+    optimizer = tutorial_optimizer(),
+)
 incomplete = PSI.ProblemTemplate(PSI.NetworkModel(PSI.PTDFPowerModel))
 try
     screen_flowgates(sys; template = incomplete, inputs...)
@@ -36,4 +41,5 @@ screen = screen_flowgates(sys; template, inputs...)
 @assert PSI.get_model(template, PSY.ThermalStandard) === thermal
 @assert PSI.get_service_models(template) == reserve_models
 @assert get_realized_hours(get_coverage(screen)) == 24
+@assert get_provenance(screen).metadata["horizon_hours"] == "24"
 @assert isempty(PSY.get_forecast_summary_table(sys))
