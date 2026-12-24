@@ -1,5 +1,23 @@
 # FlowgatesScreening.jl
 
+| **Documentation** | **Build Status** |
+|:---:|:---:|
+| [![][docs-sienna-img]][docs-sienna-url] [![][docs-stable-img]][docs-stable-url] [![][docs-dev-img]][docs-dev-url] | [![Main - core CI][ci-img]][ci-url] [![Core test coverage][coverage-img]][coverage-url] |
+
+[docs-sienna-img]: https://img.shields.io/badge/Central_Sienna_docs-blue.svg
+[docs-sienna-url]: https://sienna-platform.github.io/Sienna/SiennaDocs/docs/build/index/
+[docs-stable-img]: https://img.shields.io/badge/docs-stable-blue.svg
+[docs-stable-url]: https://nlr-sienna.github.io/FlowgatesScreening.jl/stable/
+[docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
+[docs-dev-url]: https://nlr-sienna.github.io/FlowgatesScreening.jl/dev/
+[ci-img]: https://github.com/NLR-Sienna/FlowgatesScreening.jl/actions/workflows/main-tests.yml/badge.svg?branch=main
+[ci-url]: https://github.com/NLR-Sienna/FlowgatesScreening.jl/actions/workflows/main-tests.yml
+[coverage-img]: https://codecov.io/gh/NLR-Sienna/FlowgatesScreening.jl/branch/main/graph/badge.svg
+[coverage-url]: https://app.codecov.io/gh/NLR-Sienna/FlowgatesScreening.jl
+
+The package docs links become available after the first GitHub Pages deployment
+from `main` (`dev`) and the first tagged release deployment (`stable`).
+
 > **Experimental software.** FlowgatesScreening.jl is an experimental NLR
 > package built for internal use. Its API, methods and result formats may
 > change. Review the assumptions, exclusions and validation results before
