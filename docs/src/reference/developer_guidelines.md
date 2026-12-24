@@ -23,6 +23,12 @@ and solve a downstream native SCUC model. The RTS runner loads
 `test/regression/`; core tests never load it. Archive comparisons remain a
 test-only benchmark, not an archive replay or integrity test suite.
 
+The Ubuntu RTS job on pushes to `main` publishes an
+`rts-extension-coverage` artifact with line coverage for `PowerSimulationsExt`.
+When `CODECOV_TOKEN` is configured, it also uploads the same report to Codecov
+under the `rts-extension` flag, separate from `unittests`. Pull request runs
+and scheduled benchmarks do not generate extension coverage.
+
 The documentation build needs Node.js and the pinned Mermaid CLI. It does
 not require Mermaid in the core package's Julia environment.
 
