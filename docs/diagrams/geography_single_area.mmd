@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph A["Area A - candidate region"]
+        B1((1)) ---|Internal| B2((2))
+    end
+    subgraph B["Area B - full network"]
+        B3((3)) ---|Outside scope| B4((4))
+    end
+    subgraph C["Area C - full network"]
+        B5((5)) ---|Outside scope| B6((6))
+    end
+    B2 -->|Outgoing tie| B3
+    B5 -->|Incoming tie| B1
+    B4 ---|Outside scope| B6

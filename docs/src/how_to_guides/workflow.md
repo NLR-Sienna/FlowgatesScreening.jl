@@ -11,11 +11,15 @@
  2. For saved results, use the [producer receipt workflow](../tutorials/generated_screen_saved_uc_results.md).
     A missing receipt is an error; screening does not rerun UC to replace it.
  3. Use separate [role filters](../tutorials/generated_configure_screening.md)
-    for outages and monitors. Inspect exclusions separately from the pairs
+    for outages and monitors. Use the [geographical screening tutorial](../tutorials/generated_screen_by_geography.md)
+    to scope either role by area or load zone without removing circuits.
+    Inspect exclusions separately from the pairs
     that were evaluated below threshold.
  4. [Check the evidence](../tutorials/generated_inspect_screening_results.md)
-    before annotating. Export to a new directory and keep the JSON and its
-    time-series sidecars together when reopening the bundle.
+    before annotating. Follow the [native system export tutorial](../tutorials/generated_export_flowgate_system.md)
+    to write `system.json`, reload the bundle, and verify the post-contingency
+    constraints in PowerSimulations. Keep the JSON and its time-series sidecars
+    together; the CSV manifest is for audit, not a model input.
 
 ![The caller uses PSI for dispatch, screening for selections, PowerFlows for checks and PowerSystems for export.](../assets/generated_workflow.svg)
 

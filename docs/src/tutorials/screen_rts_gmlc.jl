@@ -1,40 +1,34 @@
 # execute = false #src
-# # Screen RTS-GMLC and export a verified bundle
+# # Screen RTS-GMLC from a new UC run
 #
-# Load the public day-ahead RTS-GMLC case. Run one 48-hour N-0 UC solve with
-# a 24-hour implemented interval. Only those 24 hours are screened.
+# How do I start from a public power system and find flowgate candidates?
+# Run one 48-hour N-0 UC solve with a 24-hour implemented
+# interval on RTS-GMLC. The experimental DC screen uses only those 24 hours.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
-import InfrastructureSystems as IS
 
+# The case owns the full network, devices, and forecasts. The supplied
+# template and solver determine the intact dispatch. The screen returns
+# coverage, ranked pair summaries and circuit-level exclusion diagnostics.
 sys = tutorial_case()
 initial_time = PSY.get_forecast_initial_timestamp(sys)
 screen = screen_flowgates(sys; template = tutorial_template(), initial_time,
     duration = Hour(24), horizon = Hour(48), optimizer = tutorial_optimizer())
-@assert get_provenance(screen).metadata["horizon_hours"] == "48"
-@assert get_screened_timestamps(get_coverage(screen)) ==
-        collect(initial_time:Hour(1):(initial_time + Hour(23)))
+coverage = get_coverage(screen)
+println("UC lookahead: ", get_provenance(screen).metadata["horizon_hours"], " hours")
+println("Hours screened: ", get_screened_hours(coverage))
+println("Pairs selected: ", get_selected_pair_count(coverage))
+display(first(get_selected_pairs(screen)[:, [:outage, :monitor, :post_mw, :loading]], 5))
 
-# Check physical output before making a copy or exporting. The input stays
-# free of outage attributes.
+# Positive `post_mw` follows the monitor's physical from-to direction;
+# `loading=1` means the predicted magnitude equals the emergency MW limit.
+# If there are no selected pairs, inspect coverage and exclusions before
+# adjusting the study. Empty or failed validation cannot authorize export.
+
+# Validate the electrical evidence before using the selected pairs.
 report = validate_flowgates(sys, screen)
-@assert get_status(report) == :passed
-selection = validated_selection(report)
-annotated = annotate_flowgates(sys, selection)
-@assert isempty(PSY.get_supplemental_attributes(PSY.Outage, sys))
+println("Validation status: ", get_status(report))
+display(first(get_dc_checks(report), 5))
 
-mktempdir() do directory
-    bundle =
-        export_flowgates(sys, selection; directory = joinpath(directory, "flowgate system"))
-    reloaded = PSY.System(get_system_path(bundle))
-    expected = Dict{String, Set{String}}()
-    for row in eachrow(get_manifest(bundle))
-        @assert iszero(row.outage_status)
-        push!(get!(Set{String}, expected, row.attribute_uuid), row.monitor_uuid)
-    end
-    mappings(system) = Dict(
-        string(IS.get_uuid(a)) => Set(string.(PSY.get_monitored_components(a)))
-        for a in PSY.get_supplemental_attributes(PSY.FixedForcedOutage, system)
-    )
-    @assert mappings(reloaded) == expected
-    @assert Set(values(mappings(annotated))) == Set(values(expected))
-end
+# A passing report authorizes export of the selected pairs, not a claim of
+# exhaustive N-1 or AC safety. The standalone export tutorial shows how to
+# persist the native JSON bundle and use it in SCUC.

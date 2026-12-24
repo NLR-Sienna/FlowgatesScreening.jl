@@ -141,11 +141,36 @@ role, in this order:
     include this circuit's `Type:name` identifier.
   - `:below_min_kv`: The lower of the two terminal base voltages is below
     the larger of the global and role-specific voltage floors.
+  - `:outside_geographic_scope`: No physical terminal can match all active
+    area and load-zone criteria.
+  - `:missing_geographic_assignment`: No terminal qualifies, but completing
+    an unset assignment could make a terminal qualify. An unset dimension
+    does not make an otherwise known mismatch uncertain.
 
 An eligible circuit is not paired with itself. That skipped combination
 does not create an exclusion row. Likewise, an evaluated pair at or below the
 caution threshold is **not** an exclusion, even if its score is omitted
 from a selected-only result.
+
+### [Geographic eligibility](@id geographic-eligibility)
+
+Choose exact PowerSystems area or load-zone names. Names within one list
+form a union; with both lists active, an area and a load zone must match on
+the **same physical terminal**. Either terminal can qualify a circuit, so
+incoming and outgoing ties are treated alike. The outage and monitor
+scopes are independent. This changes candidate pairs, not the full network
+or the N-0 dispatch.
+
+![Selecting A includes its internal line and both directed boundary ties.](../assets/generated_geography_single_area.svg)
+
+*Figure: For A, the candidates are 1–2, 2–3, and 5–1.*
+
+![Selecting A and B admits two additional circuits; 5–6 stays outside.](../assets/generated_geography_multiple_areas.svg)
+
+*Figure: For A and B, add 3–4 and 4–6. All six lines are still modeled.*
+
+See [the geographical screening tutorial](../tutorials/generated_screen_by_geography.md)
+for independent role scopes, zones, and native selector composition.
 
 ## Worked example: an intact dispatch can pass and still need an N−1 constraint
 

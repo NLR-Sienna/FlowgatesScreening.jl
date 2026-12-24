@@ -1,0 +1,7 @@
+flowchart LR
+    B1["1 / A / 230 kV"] ---|Both roles| B2["2 / A / 230 kV"]
+    B2 -->|Both roles| B3["3 / B / 230 kV"]
+    B3 ---|MonitoredLine excluded| B4["4 / B / 230 kV"]
+    B4 ---|Monitor only| B6["6 / C / 115 kV"]
+    B6 ---|Outside scope| B5["5 / C / 115 kV"]
+    B5 -->|Monitor only| B1

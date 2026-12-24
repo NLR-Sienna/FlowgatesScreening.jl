@@ -1,0 +1,7 @@
+flowchart LR
+    B1["1 / A / X"] ---|Boundary| B2["2 / A / Z"]
+    B2 -->|Outside scope| B3["3 / B / Z"]
+    B3 ---|Boundary| B4["4 / B / Y"]
+    B4 ---|Internal| B6["6 / C / X"]
+    B6 ---|Internal| B5["5 / C / X"]
+    B5 -->|Internal| B1

@@ -2,6 +2,7 @@ using Pkg
 using Literate
 using DataFrames
 using PrettyTables
+using Base64: base64encode
 
 # Limit DataFrame rendering during docs generation to avoid huge literal outputs.
 # Notes:
@@ -216,7 +217,8 @@ end
 # Download links:
 # - **Deployed / CI**: absolute URLs under `_DOCS_BASE_URL` when `_downloads_use_absolute_urls()` is true.
 # - **Local**: bare filenames (siblings of `generated_*.md` in `docs/src/tutorials/`).
-function add_download_links(content, jl_file, ipynb_file)
+function add_download_links(content::AbstractString;
+    jl_file::AbstractString, ipynb_file::AbstractString)
     script_link, notebook_link = if _downloads_use_absolute_urls()
         ("$_DOCS_BASE_URL/tutorials/$(jl_file)", "$_DOCS_BASE_URL/tutorials/$(ipynb_file)")
     else
@@ -225,7 +227,7 @@ function add_download_links(content, jl_file, ipynb_file)
     download_section = """
 
 *To follow along, you can download this tutorial as a [Julia script (.jl)]($(script_link)) or [Jupyter notebook (.ipynb)]($(notebook_link)).*
-*Save the shared RTS setup script next to it: [`_rts_setup.jl`]($(replace(script_link, jl_file => "_rts_setup.jl"))).*
+*The setup is included in both downloads. Run the script with `julia --project=. $(jl_file)` from the tutorial environment.*
 
 """
     # Insert after the first heading (which should be the title)
@@ -288,7 +290,7 @@ function add_pkg_status_to_notebook(nb::Dict)
         "\n",
         "> **Set up**\n",
         ">\n",
-        "> To run this notebook, first install the Julia kernel for Jupyter Notebooks using [IJulia](https://julialang.github.io/IJulia.jl/stable/manual/installation/), then [create an environment](https://pkgdocs.julialang.org/v1/environments/) for this tutorial with the packages listed with `using <PackageName>` further down.\n",
+        "> Install [IJulia](https://julialang.github.io/IJulia.jl/stable/manual/installation/) and use the local Julia environment described below. Run all cells in order in a fresh kernel.\n",
         ">\n",
         "> This tutorial has demonstrated compatibility with these package versions. If you run into any errors, first check your package versions for consistency using `Pkg.status()`.\n",
         ">\n",
@@ -416,23 +418,54 @@ end
 # 1) discover tutorial .jl files (excluding helper files starting with "_")
 # 2) generate Documenter-flavored markdown with injected download links
 # 3) generate notebook with admonition conversion, setup preface, and image note
-function make_tutorials()
+const _TUTORIAL_SETUP_INCLUDE = "include(joinpath(@__DIR__, \"_rts_setup.jl\"))"
+
+function _bundle_tutorial_figures(nb::Dict)
+    pattern = r"\.\./assets/(generated_geography_[a-z_]+\.svg)"
+    for cell in nb["cells"]
+        cell["cell_type"] == "markdown" || continue
+        text = join(cell["source"])
+        for image in unique(m.captures[1] for m in eachmatch(pattern, text))
+            file = joinpath(@__DIR__, "src", "assets", image)
+            attachments = get!(Dict{String, Any}, cell, "attachments")
+            attachments[image] = Dict("image/svg+xml" => base64encode(read(file)))
+            text = replace(text, "../assets/$image" => "attachment:$image")
+        end
+        cell["source"] = [text]
+    end
+    return nb
+end
+
+function make_tutorials(;
+    outputdir::AbstractString = joinpath(@__DIR__, "src", "tutorials"),
+    execute_notebooks::Bool = false,
+    files::Union{Nothing, AbstractVector{String}, Tuple{Vararg{String}}} = nothing)
     tutorials_dir = abspath(joinpath(@__DIR__, "src", "tutorials"))
     # Exclude helper scripts that start with "_"
     if isdir(tutorials_dir)
-        tutorial_files =
+        tutorial_files = if isnothing(files)
             filter(
-                x -> endswith(x, ".jl") && !startswith(x, "_"),
+                (x::String) -> endswith(x, ".jl") && !startswith(x, "_"),
                 readdir(tutorials_dir),
             )
+        else
+            files
+        end
         if !isempty(tutorial_files)
             # Clean up old generated tutorial files
-            tutorial_outputdir = tutorials_dir
+            tutorial_outputdir = outputdir
             clean_old_generated_files(tutorial_outputdir)
 
             for file in tutorial_files
                 @show file
                 infile_path = joinpath(tutorials_dir, file)
+                script = "_run_$file"
+                setup = read(joinpath(tutorials_dir, "_rts_setup.jl"), String)
+                source = read(infile_path, String)
+                occursin(_TUTORIAL_SETUP_INCLUDE, source) ||
+                    error("Missing standalone setup marker in $file")
+                script_path = joinpath(tutorial_outputdir, script)
+                write(script_path, replace(source, _TUTORIAL_SETUP_INCLUDE => setup))
                 execute =
                     if occursin("EXECUTE = TRUE", uppercase(readline(infile_path)))
                         true
@@ -443,7 +476,7 @@ function make_tutorials()
                 outputfile = string("generated_", replace("$file", ".jl" => ""))
 
                 # Generate markdown
-                Literate.markdown(infile_path,
+                Literate.markdown(script_path,
                     tutorial_outputdir;
                     name = outputfile,
                     credit = false,
@@ -451,10 +484,10 @@ function make_tutorials()
                     codefence = "````julia" => "````",
                     documenter = true,
                     postprocess = (
-                        content -> add_download_links(
-                            insert_md(content),
-                            file,
-                            string(outputfile, ".ipynb"),
+                        (content::AbstractString) -> add_download_links(
+                            insert_md(content);
+                            jl_file = script,
+                            ipynb_file = string(outputfile, ".ipynb"),
                         )
                     ),
                     execute = execute)
@@ -462,14 +495,16 @@ function make_tutorials()
                 # Generate notebook (chain add_image_links after add_pkg_status_to_notebook).
                 # preprocess_admonitions_for_notebook converts Documenter admonitions to blockquotes
                 # so they render in Jupyter; markdown output keeps !!! style for Documenter.
-                Literate.notebook(infile_path,
+                Literate.notebook(script_path,
                     tutorial_outputdir;
                     name = outputfile,
                     credit = false,
-                    execute = false,
+                    execute = execute_notebooks,
                     preprocess = preprocess_admonitions_for_notebook,
-                    postprocess = nb ->
-                        add_image_links(add_pkg_status_to_notebook(nb), outputfile))
+                    postprocess = (nb::Dict) ->
+                        _bundle_tutorial_figures(
+                            add_image_links(add_pkg_status_to_notebook(nb), outputfile),
+                        ))
             end
         end
     end

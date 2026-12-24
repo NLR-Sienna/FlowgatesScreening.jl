@@ -1,35 +1,41 @@
 # execute = false #src
 # # Configure screening roles and tolerances
 #
-# Compose a native PowerSystems selector with independent voltage filters.
-# Construct replacement settings instead of mutating the original.
+# How can I trip higher-voltage lines while monitoring a wider voltage
+# range? Use the public RTS-GMLC dispatch below to compare the role filters
+# and read back the effective settings. This experimental DC screen ranks
+# candidate pairs; it does not certify their reliability.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
+# The selector identifies `PSY.Line` components by type. The role floor
+# must pass at both terminals. A replacement filter keeps the selector but
+# changes only the voltage floor, without modifying the original.
 outages = CircuitFilter(;
     selector = PSY.make_selector(PSY.Line),
     types = [PSY.Line],
     min_kv = 115,
 )
 monitors = CircuitFilter(outages; min_kv = 69)
+
+# Keep the default LODF denominator guard. Adjust the validation tolerance
+# in MW independently of the selection threshold (90% of the emergency
+# rating by default). This does not alter the UC run or the voltage floors.
 method = LODFScreening()
 tolerances = Tolerances(Tolerances(); mw_tolerance = 0.002)
-@assert get_min_kv(outages) == 115
-@assert get_min_kv(monitors) == 69
-@assert get_types(monitors) == [PSY.Line] && isempty(get_allowlist(monitors))
-@assert get_selector(monitors) === get_selector(outages)
-@assert get_denominator_tolerance(method) == 1e-6
-@assert get_mw_tolerance(tolerances) == 0.002 &&
-        get_coefficient_tolerance(tolerances) == 1e-8
-try
-    CircuitFilter(outages; min_kv = -1)
-    error("expected the negative voltage floor to fail")
-catch err
-    err isa DomainError || rethrow()
-end
+println("Outage floor: ", get_min_kv(outages), " kV")
+println("Monitor floor: ", get_min_kv(monitors), " kV")
+println("MW validation tolerance: ", get_mw_tolerance(tolerances), " MW")
 
-_with_tutorial_saved_run() do sys, uc, _
+_with_tutorial_saved_run() do sys::PSY.System, uc::PSI.SimulationProblemResults, _::String
     screen = screen_flowgates(sys, uc; method, outages, monitors, tolerances)
     effective = get_settings(screen)
-    @assert effective.outages.min_kv == 115 && effective.monitors.min_kv == 69
-    @assert effective.monitors.matched_uuids == effective.outages.matched_uuids
+    println("Caution fraction: ", effective.caution_fraction)
+    println("Native outage selector matches: ", length(effective.outages.matched_uuids))
+    println("Native monitor selector matches: ", length(effective.monitors.matched_uuids))
+    println("Evaluated pairs: ", get_evaluated_pair_count(get_coverage(screen)))
+    display(first(get_exclusions(screen), 5))
 end
+
+# Matching native UUIDs do not imply equal role eligibility: voltage,
+# rating, and electrical checks still apply. Read `get_exclusions` if one
+# role contributes no circuits; an excluded circuit was not evaluated.
