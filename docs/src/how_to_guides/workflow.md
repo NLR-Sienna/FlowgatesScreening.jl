@@ -27,8 +27,8 @@ parallel equivalent is not an individual circuit flow; inspect the
 exclusions rather than interpreting it as a result for each member.
 
 Screening uses the caller's Julia logger. Warnings count exclusions by role
-and reason; use the exclusions and branch inventory tables to identify the
-circuits. Start Julia with `JULIA_DEBUG=FlowgatesScreening` in its environment
-to see matrix mapping and batch diagnostics. A failed validation report or
+and reason; see [Screening exclusions](@ref) for how to interpret each reason
+and identify the circuits. Start Julia with `JULIA_DEBUG=FlowgatesScreening`
+in its environment to see matrix mapping and batch diagnostics. A failed validation report or
 stale producer receipt must be resolved before exporting, not bypassed by
 changing the log level.
