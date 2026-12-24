@@ -50,8 +50,6 @@ jobs:
           elif [[ "${{ github.ref }}" == "refs/heads/main" ]] || [[ "${{ github.ref }}" =~ ^refs/heads/release- ]]; then
             echo "DOCUMENTER_CURRENT_VERSION=dev" >> "$GITHUB_ENV"
           fi
-      - name: Execute each tutorial
-        run: julia --project=docs --startup-file=no docs/test_tutorials.jl
       - name: Build documentation
         run: julia --project=docs --color=yes docs/make.jl
       - name: Upload checked site
@@ -62,8 +60,38 @@ jobs:
           path: docs/build
           if-no-files-found: error
 
+  tutorials:
+    name: Tutorials (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["standalone"]' || '["independent", "shared", "export"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-node@v4
+        if: matrix.group == 'standalone'
+        with:
+          node-version: '22'
+      - name: Install Mermaid renderer
+        if: matrix.group == 'standalone'
+        run: npm install --prefix docs --no-save --no-package-lock @mermaid-js/mermaid-cli@11.4.2
+      - name: Use system Chrome for Mermaid on Ubuntu
+        if: matrix.group == 'standalone'
+        run: echo "PUPPETEER_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+      - name: Run tutorial group
+        env:
+          TUTORIAL_GROUP: ${{ matrix.group }}
+        run: julia --project=docs --startup-file=no docs/test_tutorials.jl "--$TUTORIAL_GROUP"
+
   deploy:
-    needs: build
+    needs: [build, tutorials]
     if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:

@@ -39,10 +39,25 @@ julia --project=docs docs/test_tutorials.jl
 julia --project=docs docs/make.jl
 ```
 
-The tutorial runner shares one verified 24-hour UC execution across the three
-saved-results examples. Running any of those examples on its own creates a
-temporary execution instead. The export tutorial keeps a 48-hour lookahead
-and screens only the 24-hour implemented interval.
+On pull requests and pushes, GitHub Actions builds the site in parallel with
+three tutorial jobs: independent tutorials (including the saved-results
+producer), tutorials sharing a verified 24-hour UC run, and the native export
+and SCUC tutorial. Each shared tutorial receives a fresh system copy and
+reopens the saved execution read-only. Deployment waits for the build and
+all tutorial jobs to pass. Scheduled and manual runs use one `--standalone`
+tutorial job alongside the build.
+
+Locally, or with `--standalone` in CI, the runner tests each
+generated Julia download in a clean process and executes each generated
+notebook's code cells in order in a fresh module. Both downloads inline the
+canonical setup. The export tutorial keeps a 48-hour lookahead and screens
+only the 24-hour implemented interval.
+
+To measure RTS geographical resolution and screening on one unchanged dispatch,
+add `--benchmark-geography` to the RTS integration command. It reports warm
+timings and allocated bytes separately from the solve and network setup.
+The separate PSB `PSITestSystems` case `c_sys5` has neither bus areas nor
+load zones and is used to verify the unknown-topology preflight.
 
 GitHub Actions runs the tutorials and builds the documentation on Ubuntu
 before Documenter updates the versioned site on `gh-pages`. Package tests
