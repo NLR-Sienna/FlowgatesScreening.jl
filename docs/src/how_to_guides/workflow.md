@@ -4,7 +4,10 @@
     to configure PTDF, devices and reserve services. Use hourly forecasts
     through the end of the last lookahead, not just the end of the last
     implemented interval. Two 24-hour intervals with a 48-hour horizon require
-    72 hourly values on each required forecast.
+    72 hourly values on each required forecast. Preflight checks the series
+    bound to the configured formulations and supported costs, not unrelated
+    time series attached to the system. An available device excluded by a
+    template subsystem or device filter is an error.
  2. For saved results, use the [producer receipt workflow](../tutorials/generated_screen_saved_uc_results.md).
     A missing receipt is an error; screening does not rerun UC to replace it.
  3. Use separate [role filters](../tutorials/generated_configure_screening.md)

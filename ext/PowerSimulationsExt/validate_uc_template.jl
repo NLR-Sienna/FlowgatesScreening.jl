@@ -19,6 +19,10 @@ function _validate_uc_template(sys::PSY.System, template::PSI.ProblemTemplate; n
     devices = vcat(collect(values(PSI.get_device_models(template))),
         collect(values(PSI.get_branch_models(template))))
     by_type = Dict(PSI.get_component_type(model) => model for model in devices)
+    selected = Set(
+        IS.get_uuid(component) for model in devices
+        for component in PSI.get_available_components(model, sys)
+    )
     for device in PSY.get_available_components(PSY.Device, sys)
         if device isa PSY.FixedAdmittance
             iszero(real(PSY.get_Y(device))) ||
@@ -29,6 +33,10 @@ function _validate_uc_template(sys::PSY.System, template::PSI.ProblemTemplate; n
         formulation = get(by_type, T, nothing)
         isnothing(formulation) &&
             throw(ArgumentError("template is missing a device model for $(FGS._circuit_id(device))"))
+        IS.get_uuid(device) in selected ||
+            throw(
+                ArgumentError("$(FGS._circuit_id(device)) is excluded by its device model"),
+            )
         psi_formulation = PSI.get_formulation(formulation)
         if device isa PSY.ACTransmission
             psi_formulation == PSI.StaticBranch ||

@@ -32,7 +32,7 @@ end
 
 function _write_receipt(
     uc::PSI.SimulationProblemResults, model::PSI.DecisionModel;
-    network::FGS.PTDFNetwork, metadata::Dict{String, String},
+    network::FGS.PTDFNetwork,
 )
     template = PSI.get_template(model)
     network_model = _validate_network_model(template)
@@ -42,7 +42,7 @@ function _write_receipt(
     IS.get_uuid(PSI.get_system(model)) == PSI.get_system_uuid(uc) ||
         throw(ArgumentError("saved results do not identify the producer system"))
     identity = _receipt_identity(uc, network)
-    identity["run_metadata"] = metadata
+    identity["run_metadata"] = _run_metadata(model, uc)
     path = _receipt_path(uc)
     if ispath(path) || islink(path)
         TOML.parsefile(path) == identity ||
@@ -67,8 +67,7 @@ function FGS.write_producer_receipt(sim::PSI.Simulation; problem::AbstractString
     _validate_uc_template(sys, PSI.get_template(model); network)
     results = PSI.SimulationResults(sim)
     uc = PSI.get_decision_problem_results(results, String(problem))
-    metadata = _run_metadata(PSI.get_template(model))
-    return _write_receipt(uc, model; network, metadata)
+    return _write_receipt(uc, model; network)
 end
 
 function _verify_receipt(uc::PSI.SimulationProblemResults, network::FGS.PTDFNetwork)

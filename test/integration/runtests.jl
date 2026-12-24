@@ -22,6 +22,7 @@ end
     template = build_rts_uc_template()
     local screen, selection
     @testset "Caller-configured baseline" begin
+        check_rts_uc_preflight(sys; start)
         screen = check_rts_baseline_uc(sys; template, start, duration = Hour(24))
     end
     @testset "Screening" begin

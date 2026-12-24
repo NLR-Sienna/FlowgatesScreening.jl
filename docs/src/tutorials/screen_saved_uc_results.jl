@@ -11,8 +11,12 @@ mktempdir() do directory
     executions = readdir(directory)
     screen = screen_flowgates(sys, uc)
     @assert readdir(directory) == executions
-    @assert get_provenance(screen).source == :psi_results
-    @assert get_provenance(screen).verified_origin
+    provenance = get_provenance(screen)
+    @assert provenance.source == :psi_results
+    @assert provenance.verified_origin
+    @assert provenance.metadata["horizon_hours"] == "48"
+    @assert occursin("HiGHS", provenance.metadata["optimizer_type"])
+    @assert provenance.metadata["optimizer.threads"] == "1"
     initial_time = PSY.get_forecast_initial_timestamp(sys)
     @assert get_screened_timestamps(get_coverage(screen)) ==
             collect(initial_time:Hour(1):(initial_time + Hour(23)))
