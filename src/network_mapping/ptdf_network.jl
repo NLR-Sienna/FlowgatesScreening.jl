@@ -1,6 +1,5 @@
 const _ptdf_tol = 1e-9
 const _cache_mib = 16
-const _Arc = Tuple{Int, Int}
 
 struct PTDFNetwork
     ptdf::PNM.VirtualPTDF
@@ -12,14 +11,6 @@ struct PTDFNetwork
     direct_arcs::Dict{UUID, _Arc}
     system_digest::String
 end
-
-function _endpoints(branch::PSY.ACTransmission)
-    arc = PSY.get_arc(branch)
-    return PSY.get_number(PSY.get_from(arc)), PSY.get_number(PSY.get_to(arc))
-end
-
-_circuit_id(branch) = string(nameof(typeof(branch)), ":", PSY.get_name(branch))
-_unordered_arc(arc::_Arc) = minmax(arc...)
 
 function _require_clean_system(sys::PSY.System)
     isempty(PSY.get_supplemental_attributes(PSY.Outage, sys)) ||
@@ -60,10 +51,7 @@ function _build_network(sys::PSY.System)
     for (retained, removed) in PNM.get_bus_reduction_map(reductions), bus in removed
         bus_map[bus] = retained
     end
-    direct = Dict(
-        IS.get_uuid(branch) => arc
-        for (arc, branch) in PNM.get_direct_branch_map(reductions)
-    )
+    direct = _direct_circuit_arcs(reductions)
     mapping = (; buses, arcs, references, base, bus_map, direct)
     system_digest = _system_digest(sys, mapping)
     @debug "Built physical-to-matrix layout" stage = :mapping buses = length(buses) arcs =

@@ -52,12 +52,7 @@ function _build_circuits(sys::PSY.System, network::PTDFNetwork; settings)
     inventory =
         sort!(collect(PSY.get_components(PSY.ACTransmission, sys)); by = _circuit_id)
     indices = Dict(arc => i for (i, arc) in pairs(network.arcs))
-    counts = Dict{_Arc, Int}()
-    for branch in inventory
-        PSY.get_available(branch) || continue
-        arc = _unordered_arc(_endpoints(branch))
-        counts[arc] = get(counts, arc, 0) + 1
-    end
+    counts = _physical_arc_counts(inventory)
     return PSY.with_units_base(sys, PSY.UnitSystem.SYSTEM_BASE) do
         map(inventory) do branch
             _classify_circuit(branch, network; settings, indices, counts, bridges)
@@ -74,8 +69,8 @@ function _classify_circuit(branch::PSY.ACTransmission, network::PTDFNetwork;
     available = PSY.get_available(branch)
     supported = typeof(branch) in _candidate_types
     arc = get(network.direct_arcs, uuid, nothing)
-    index = isnothing(arc) ? nothing : get(indices, arc, nothing)
-    orientation = arc == physical ? Int8(1) : arc == reverse(physical) ? Int8(-1) : Int8(0)
+    index, orientation, mapping_reason =
+        _circuit_mapping(physical, arc; indices, bus_map = network.bus_map, counts)
     normal, emergency, rating_source = if supported
         _ratings(branch, settings; base = network.base_mva)
     else
@@ -88,12 +83,8 @@ function _classify_circuit(branch::PSY.ACTransmission, network::PTDFNetwork;
         :unavailable
     elseif !supported
         :unsupported_type
-    elseif any(bus -> get(network.bus_map, bus, 0) != bus, physical)
-        :remapped_terminal
-    elseif get(counts, _unordered_arc(physical), 0) > 1
-        :parallel_circuit
-    elseif isnothing(index) || iszero(orientation)
-        :not_direct
+    elseif !isnothing(mapping_reason)
+        mapping_reason
     elseif isnothing(normal)
         :invalid_normal_rating
     else
