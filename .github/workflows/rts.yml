@@ -28,8 +28,72 @@ jobs:
         if: github.event_name == 'pull_request'
         run: julia --project=test/integration --startup-file=no test/integration/runtests.jl
       - name: Rolling RTS and downstream SCUC
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !(github.event_name == 'push' && matrix.os == 'ubuntu-latest')
         run: julia --project=test/integration --startup-file=no test/integration/runtests.jl --full
+      - name: Rolling RTS and downstream SCUC with extension coverage
+        id: extension-coverage
+        if: github.event_name == 'push' && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          julia --project=test/integration --startup-file=no \
+            --code-coverage="@$GITHUB_WORKSPACE" test/integration/runtests.jl --full
+      - name: Generate extension LCOV report
+        if: steps.extension-coverage.outcome == 'success'
+        uses: julia-actions/julia-processcoverage@v1
+        with:
+          directories: ext/PowerSimulationsExt
+      - name: Verify extension coverage
+        if: steps.extension-coverage.outcome == 'success'
+        shell: bash
+        run: |
+          awk -F, '
+            /^SF:/ { file = substr($0, 4) }
+            /^DA:/ && $2 > 0 { hit[file] = 1 }
+            END {
+              split("run_baseline_uc.jl read_realized_ptdf_flows.jl producer_receipt.jl", required, " ")
+              for (i in required) {
+                target = "ext/PowerSimulationsExt/" required[i]
+                found = 0
+                for (file in hit)
+                  if (file == target || (length(file) > length(target) &&
+                      substr(file, length(file) - length(target)) == "/" target))
+                    found = 1
+                if (!found) {
+                  print "::error::No executed lines in " target
+                  failed = 1
+                }
+              }
+              exit failed
+            }
+          ' lcov.info
+      - name: Upload RTS extension coverage artifact
+        if: steps.extension-coverage.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rts-extension-coverage
+          path: lcov.info
+          if-no-files-found: error
+      - name: Check Codecov configuration
+        id: codecov
+        if: steps.extension-coverage.outcome == 'success'
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -n "$CODECOV_TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Set the CODECOV_TOKEN repository secret to publish RTS extension coverage. Download the rts-extension-coverage artifact in the meantime."
+          fi
+      - name: Upload RTS extension coverage to Codecov
+        if: steps.codecov.outputs.enabled == 'true'
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./lcov.info
+          disable_search: true
+          flags: rts-extension
+          fail_ci_if_error: true
       - name: RTS timing and allocations
         if: github.event_name == 'schedule'
         shell: bash
