@@ -1,0 +1,8 @@
+flowchart TD
+    A[Resolve outage and monitor roles] --> B{Eligible supported pair?}
+    B -->|no| C[Record exclusion]
+    B -->|yes| D[Score screened hours]
+    D --> E{Strictly above caution fraction?}
+    E -->|yes| F[Keep selected summary]
+    E -->|no| G[Count below threshold]
+    G -->|full retention only| H[Keep unselected summary]

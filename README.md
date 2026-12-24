@@ -1,27 +1,18 @@
-# SIENNA-Template
+# FlowgatesScreening.jl
 
-| **Documentation** | **Build Status** |
-|:---:|:---:|
-| [![][docs-sienna-img]][docs-sienna-url] [![][docs-stable-img]][docs-stable-url] [![][docs-dev-img]][docs-dev-url] | [![main - CI](https://github.com/Sienna-Platform/SiennaTemplate.jl/workflows/main%20-%20CI/badge.svg)](https://github.com/Sienna-Platform/SiennaTemplate.jl/actions/workflows/main-tests.yml) [![codecov](https://codecov.io/gh/Sienna-Platform/SiennaTemplate.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/Sienna-Platform/SiennaTemplate.jl) [<img src="https://img.shields.io/badge/slack-@Sienna/SiennaTemplate-sienna.svg?logo=slack">](https://join.slack.com/t/core-sienna/shared_invite/zt-glam9vdu-o8A9TwZTZqqNTKHa7q3BpQ) [![SiennaTemplate.jl Downloads](https://shields.io/endpoint?url=https://pkgs.genieframework.com/api/v1/badge/SiennaTemplate)](https://pkgs.genieframework.com?packages=SiennaTemplate) |
+> **Experimental software.** FlowgatesScreening.jl is an experimental NLR
+> package built for internal use. Its API, methods and result formats may
+> change. Review the assumptions, exclusions and validation results before
+> using the output in a study.
 
-[docs-sienna-img]: https://img.shields.io/badge/Central_Sienna_docs-blue.svg
-[docs-sienna-url]: https://sienna-platform.github.io/Sienna/SiennaDocs/docs/build/index/
-[docs-stable-img]: https://img.shields.io/badge/docs-stable-blue.svg
-[docs-stable-url]: https://sienna-platform.github.io/SiennaTemplate.jl/stable/
-[docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
-[docs-dev-url]: https://sienna-platform.github.io/SiennaTemplate.jl/dev/
+FlowgatesScreening.jl is being developed to identify pairs of transmission
+circuits where losing one could overload the other. See [issue #1](https://github.com/NLR-Sienna/FlowgatesScreening.jl/issues/1)
+for the v0.1 scope and acceptance criteria. The package does not establish
+full N-1 or AC security or execute downstream SCUC.
 
-This repository contains the template files for a dummy package called SiennaTemplate. It contains the required files for
+Start with the [RTS-GMLC tutorial](docs/src/tutorials/screen_rts_gmlc.jl) for
+a caller-configured UC, or the [saved UC tutorial](docs/src/tutorials/screen_saved_uc_results.jl)
+if you already have results and a producer receipt. Run `julia --project -e
+'using Pkg; Pkg.test()'` for the solver-independent suite.
 
-- Testing
-- Documentation
-- Formatting
-- CI/CD to follow Sienna practices
-
-## Development
-
-Contributions to the development and enhancement of SiennaTemplate is welcome. Please see [CONTRIBUTING.md](https://github.com/Sienna-Platform/SiennaTemplate.jl/blob/main/CONTRIBUTING.md) for code contribution guidelines.
-
-## License
-
-SiennaTemplate is released under a BSD [license](https://github.com/Sienna-Platform/SiennaTemplate/blob/main/LICENSE). SiennaTemplate has been developed as part of A PROJECT at the U.S. Department of Energy's National Laboratory of the Rockies (formerly known as NREL) ([NLR](https://www.nrel.gov/))
+FlowgatesScreening.jl is released under the [BSD license](LICENSE).

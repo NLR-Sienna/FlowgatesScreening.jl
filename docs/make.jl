@@ -1,53 +1,55 @@
 using Documenter
 import DataStructures: OrderedDict
-using SiennaTemplate
+using FlowgatesScreening
 using DocumenterInterLinks
 
 
 links = InterLinks(
-    # "InfrastructureSystems" => "https://sienna-platform.github.io/InfrastructureSystems.jl/stable/"
-)
-
-# Explicitly defined fallbacks for external docstrings that fail to resolve
-fallbacks = ExternalFallbacks(
-    # "ComponentContainer" => "@extref InfrastructureSystems.ComponentContainer",
+    "PowerSystems" => "https://sienna-platform.github.io/PowerSystems.jl/stable/",
+    "PowerNetworkMatrices" => "https://sienna-platform.github.io/PowerNetworkMatrices.jl/stable/",
+    "PowerFlows" => "https://sienna-platform.github.io/PowerFlows.jl/stable/",
+    "PowerSimulations" => "https://sienna-platform.github.io/PowerSimulations.jl/stable/",
 )
 
 include(joinpath(@__DIR__, "make_tutorials.jl"))
+include(joinpath(@__DIR__, "render_diagrams.jl"))
 make_tutorials()
+render_diagrams()
 
 pages = OrderedDict(
     "Welcome Page" => "index.md",
-    "Tutorials" => Any["stub" => "tutorials/generated_stub.md"],
-    "How to..." => Any["stub" => "how_to_guides/stub.md"],
-    "Explanation" => Any["stub" => "explanation/stub.md"],
-    "Reference" => Any[ 
+    "Getting started" => "getting_started.md",
+    "Tutorials" => [
+        "Screen RTS-GMLC" => "tutorials/generated_screen_rts_gmlc.md",
+        "Use saved UC results" => "tutorials/generated_screen_saved_uc_results.md",
+        "Configure UC" => "tutorials/generated_configure_uc_template.md",
+        "Configure screening" => "tutorials/generated_configure_screening.md",
+        "Inspect results" => "tutorials/generated_inspect_screening_results.md",
+    ],
+    "How to..." => ["Run and troubleshoot screening" => "how_to_guides/workflow.md"],
+    "Explanation" => [
+        "LODF screening" => "explanation/lodf.md",
+        "Validation evidence" => "explanation/validation.md",
+    ],
+    "Reference" => Any[
+        "Glossary" => "reference/glossary.md",
+        "Public API" => "reference/public.md",
         "Developers" => ["Developer Guidelines" => "reference/developer_guidelines.md",
         "Internals" => "reference/internal.md"],
-        "Public API" => "reference/public.md",
-        "Stub" => "reference/stub.md"
+        "Roadmap" => "reference/roadmap.md",
     ],
 )
 
 makedocs(
-    modules = [SiennaTemplate],
+    modules = [FlowgatesScreening],
+    checkdocs = :exports,
     format = Documenter.HTML(
         prettyurls = haskey(ENV, "GITHUB_ACTIONS"),
         size_threshold = nothing,),
-    sitename = "github.com/Sienna-Platform/SiennaTemplate.jl",
-    authors = "Freddy Mercury",
+    sitename = "FlowgatesScreening.jl",
+    authors = "NLR Sienna contributors",
     pages = Any[p for p in pages],
     draft = false,
-    plugins = [links, fallbacks],
-)
-
-deploydocs(
-    repo="github.com/Sienna-Platform/SiennaTemplate.jl",
-    target="build",
-    branch="gh-pages",
-    devbranch="main",
-    devurl="dev",
-    push_preview=true,
-    versions=["stable" => "v^", "v#.#"],
+    plugins = [links],
 )
 

@@ -1,0 +1,9 @@
+flowchart LR
+    A{Have verified saved UC results?}
+    A -->|yes| B[Read realized flows]
+    A -->|no| C[Run caller configured UC]
+    C --> B
+    B --> D[Screen pairs]
+    D --> E{Validation passes?}
+    E -->|yes| F[Export native bundle]
+    E -->|no| G[Inspect evidence]
