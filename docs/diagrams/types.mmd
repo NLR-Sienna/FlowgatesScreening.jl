@@ -1,0 +1,8 @@
+classDiagram
+    AbstractScreeningMethod <|-- LODFScreening
+    AbstractScreeningInput <|-- RealizedFlows
+    CircuitFilter o-- ComponentSelector
+    ScreeningResult *-- Coverage
+    ScreeningResult ..> ValidationReport : validates
+    ValidationReport o-- ValidatedSelection
+    ValidatedSelection ..> FlowgateBundle : exports

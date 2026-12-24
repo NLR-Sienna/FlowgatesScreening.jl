@@ -1,0 +1,11 @@
+function check_rts_screening(screen)
+    selected = get_selected_pairs(screen)
+    coverage = get_coverage(screen)
+    @test !isempty(selected)
+    @test get_selected_pair_count(coverage) == size(selected, 1)
+    @test issorted(selected.loading; rev = true)
+    @test all(>(0.9), selected.loading)
+    excluded = get_exclusions(screen)
+    @test count(==(:outage), excluded.role) == get_excluded_outage_count(coverage)
+    @test count(==(:monitor), excluded.role) == get_excluded_monitor_count(coverage)
+end

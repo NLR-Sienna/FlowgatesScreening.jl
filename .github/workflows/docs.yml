@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
-      - 'release-'
+      - 'release-*'
     tags: '*'
   pull_request:
+  schedule:
+    - cron: "0 0 * * 1-5"
 
 # Prevent simultaneous gh-pages deployments (tag + branch race condition).
 # PR previews each get their own group and cancel on new pushes.
@@ -17,16 +19,27 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v2
-      - uses: julia-actions/setup-julia@v1
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.6'
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Mermaid renderer
+        run: npm install --prefix docs --no-save --no-package-lock @mermaid-js/mermaid-cli@11.4.2
       - name: Install dependencies
-        run: julia --project=docs/ -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate()'
+        run: julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
 
       - name: Set DOCUMENTER_CURRENT_VERSION for tutorial download links
+        shell: bash
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             echo "DOCUMENTER_CURRENT_VERSION=previews/PR${{ github.event.pull_request.number }}" >> "$GITHUB_ENV"
@@ -35,8 +48,39 @@ jobs:
           elif [[ "${{ github.ref }}" == "refs/heads/main" ]] || [[ "${{ github.ref }}" =~ ^refs/heads/release- ]]; then
             echo "DOCUMENTER_CURRENT_VERSION=dev" >> "$GITHUB_ENV"
           fi
-      - name: Build and deploy
+      - name: Execute each tutorial
+        run: julia --project=docs --startup-file=no docs/test_tutorials.jl
+      - name: Build documentation
+        run: julia --project=docs --color=yes docs/make.jl
+      - name: Upload checked site
+        if: matrix.os == 'ubuntu-latest' && github.event_name != 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-site
+          path: docs/build
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Install dependencies
+        run: julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-site
+          path: docs/build
+      - name: Deploy documentation
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
-        run: julia --project=docs --color=yes docs/make.jl
+        run: julia --project=docs --color=yes docs/deploy.jl

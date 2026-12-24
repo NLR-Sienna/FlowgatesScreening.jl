@@ -1,11 +1,38 @@
-name = "SiennaTemplate"
-uuid = "bed98974-b02a-5e2f-9ee0-a103f5c450dd"
-authors = ["YOUR_NAME"]
+name = "FlowgatesScreening"
+uuid = "fa0493d0-3561-4bd0-94de-6155ea76efc8"
+authors = ["Sebastian Manrique Machado", "NLR Sienna contributors"]
 version = "0.1.0"
 
 [deps]
-DocStringExtensions = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
+CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+InfrastructureSystems = "2cd47ed4-ca9b-11e9-27f2-ab636a7671f1"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PowerFlows = "94fada2c-fd9a-4e89-8d82-81405f5cb4f6"
+PowerNetworkMatrices = "bed98974-b02a-5e2f-9fe0-a103f5c450dd"
+PowerSystems = "bcd98974-b02a-5e2f-9ee0-a103f5c450dd"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+UUIDs = "cf7118a7-6976-5b1a-9a39-7adc72f591a4"
+
+[weakdeps]
+PowerSimulations = "e690365d-45e2-57bb-ac84-44ba829e73c4"
+
+[extensions]
+PowerSimulationsExt = "PowerSimulations"
 
 [compat]
-DocStringExtensions = "~0.8, ~0.9"
-julia = "^1.6"
+CSV = "0.10"
+DataFrames = "1"
+Dates = "1"
+InfrastructureSystems = "~3.6.3"
+LinearAlgebra = "1"
+PowerFlows = "~0.25.5"
+PowerNetworkMatrices = "~0.24.6"
+PowerSimulations = "~0.38.5"
+PowerSystems = "~5.12.5"
+SHA = "0.7"
+TOML = "1"
+UUIDs = "1"
+julia = "1.10"

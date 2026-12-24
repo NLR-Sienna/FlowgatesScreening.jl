@@ -1,13 +1,34 @@
 # Developer Guidelines
 
-In order to contribute to `SiennaTemplate.jl` repository please read the following sections of
+To contribute to FlowgatesScreening.jl, see these sections of
 [`InfrastructureSystems.jl`](https://github.com/Sienna-Platform/InfrastructureSystems.jl)
 documentation in detail:
 
  1. [Style Guide](https://sienna-platform.github.io/InfrastructureSystems.jl/stable/style/)
  2. [Documentation Best Practices](https://sienna-platform.github.io/InfrastructureSystems.jl/stable/docs_best_practices/explanation/)
- 3. [Contributing Guidelines](https://github.com/Sienna-Platform/SiennaTemplate.jl/blob/main/CONTRIBUTING.md)
+ 3. [Contributing Guidelines](https://github.com/NLR-Sienna/FlowgatesScreening.jl/blob/main/CONTRIBUTING.md)
 
 Pull requests are always welcome to fix bugs or add additional modeling capabilities.
 
-**All the code contributions need to include tests with a minimum coverage of 70%**
+Run core tests with `julia --project -e 'using Pkg; Pkg.test()'`. The core
+runner loads `test/unit/` for contracts and failures and `test/numerical/`
+for analytical comparisons. Neither group needs PSI, PSB, or an optimizer.
+
+The RTS integration environment is separate from the core package; initialize it
+with `julia --project=test/integration -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'`.
+Run `julia --project=test/integration test/integration/runtests.jl` for the
+short baseline, screening, validation, native export, and physical regression
+checks. Add `--full` to check two input paths on the same rolling dispatch
+and solve a downstream native SCUC model. The RTS runner loads
+`test/regression/`; core tests never load it. Archive comparisons remain a
+test-only benchmark, not an archive replay or integrity test suite.
+
+The documentation build needs Node.js and the pinned Mermaid CLI. It does
+not require Mermaid in the core package's Julia environment.
+
+```sh
+npm install --prefix docs --no-save --no-package-lock @mermaid-js/mermaid-cli@11.4.2
+julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+julia --project=docs docs/test_tutorials.jl
+julia --project=docs docs/make.jl
+```

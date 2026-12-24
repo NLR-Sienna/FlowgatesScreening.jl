@@ -79,7 +79,7 @@ end
 # This keeps generated download/view-online links correct across preview, dev,
 # tagged, and stable deployments.
 function _compute_docs_base_url()
-    base = "https://sienna-platform.github.io/SiennaTemplate.jl"
+    base = "https://nlr-sienna.github.io/FlowgatesScreening.jl"
 
     current_version = get(ENV, "DOCUMENTER_CURRENT_VERSION", "")
 
@@ -225,6 +225,7 @@ function add_download_links(content, jl_file, ipynb_file)
     download_section = """
 
 *To follow along, you can download this tutorial as a [Julia script (.jl)]($(script_link)) or [Jupyter notebook (.ipynb)]($(notebook_link)).*
+*Save the shared RTS setup script next to it: [`_rts_setup.jl`]($(replace(script_link, jl_file => "_rts_setup.jl"))).*
 
 """
     # Insert after the first heading (which should be the title)
@@ -447,6 +448,7 @@ function make_tutorials()
                     name = outputfile,
                     credit = false,
                     flavor = Literate.DocumenterFlavor(),
+                    codefence = "````julia" => "````",
                     documenter = true,
                     postprocess = (
                         content -> add_download_links(

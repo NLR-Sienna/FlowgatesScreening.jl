@@ -1,0 +1,5 @@
+flowchart LR
+    A[Run SCUC externally] --> B[Screen changed dispatch]
+    B --> C[Investigate with AC checks]
+    C --> D[Revalidate new selection]
+    D -. proposed iteration .-> A

@@ -1,0 +1,9 @@
+flowchart TD
+    A{Any selected pairs?}
+    A -->|no| B[empty_selection]
+    A -->|yes| C{Required evidence complete?}
+    C -->|no| D[incomplete]
+    C -->|yes| E{DC and MODF checks pass?}
+    E -->|no| F[failed]
+    E -->|yes| G[passed]
+    G --> H[Allow annotation and export]
