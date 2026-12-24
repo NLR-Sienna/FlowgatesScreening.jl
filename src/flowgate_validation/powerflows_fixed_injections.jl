@@ -50,6 +50,7 @@ function _solve_dc!(copy_system::PSY.System, input::RealizedFlows;
         bus_map = Dict(bus => bus for bus in buses)
         for (retained, removed_buses) in PNM.get_bus_reduction_map(reduced),
             bus in removed_buses
+
             bus_map[bus] = retained
         end
         bus_map == layout.bus_map ||

@@ -17,11 +17,27 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check whether gh-pages exists
+        id: pages
+        run: |
+          if git ls-remote --exit-code --heads "$REPOSITORY_URL" refs/heads/gh-pages; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              exit "$status"
+            fi
+            echo "No gh-pages branch yet; there is no preview to clean up."
+          fi
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}.git
       - name: Checkout gh-pages branch
+        if: steps.pages.outputs.exists == 'true'
         uses: actions/checkout@v4
         with:
           ref: gh-pages
       - name: Delete preview and history + push changes
+        if: steps.pages.outputs.exists == 'true'
         run: |
           if [ -d "${preview_dir}" ]; then
               git config user.name "Documenter.jl"

@@ -31,11 +31,11 @@ On one 48-hour RTS-GMLC run (Linux x86-64, Julia 1.12.6), both prototypes again
 reproduced the hourly timestamps and signed MW, and the columnar selected-pair
 table reopened with matching types and order.
 
-| Payload | Size (bytes) | Write (s) | Read (s) |
-|:--------|-------------:|----------:|---------:|
-| InfrastructureSystems inputs | 162,987 | 0.162 | 0.130 |
-| Columnar HDF5 inputs | 50,112 | 0.001 | 0.346 |
-| Columnar selected pairs and metadata | 153,618 | 0.200 | 0.281 |
+| Payload                              | Size (bytes) | Write (s) | Read (s) |
+|:------------------------------------ | ------------:| ---------:| --------:|
+| InfrastructureSystems inputs         | 162,987      | 0.162     | 0.130    |
+| Columnar HDF5 inputs                 | 50,112       | 0.001     | 0.346    |
+| Columnar selected pairs and metadata | 153,618      | 0.200     | 0.281    |
 
 These are single-run, same-process measurements, not cold-start or isolated
 memory benchmarks. The process peak RSS was about 3.8 GiB for all phases and

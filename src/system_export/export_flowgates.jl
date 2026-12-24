@@ -77,8 +77,16 @@ function _verify_owners(original, reloaded)
         for key in keys_before
             before = PSY.get_time_series(owner, key)
             after = PSY.get_time_series(counterpart, key)
-            (IS.compare_values(nothing, before, after; compare_uuids = true, exclude = Set([:data])) &&
-             isequal(_time_series_data(before), _time_series_data(after))) ||
+            (
+                IS.compare_values(
+                    nothing,
+                    before,
+                    after;
+                    compare_uuids = true,
+                    exclude = Set([:data]),
+                ) &&
+                isequal(_time_series_data(before), _time_series_data(after))
+            ) ||
                 throw(ArgumentError("round trip changed a time series for $uuid"))
         end
     end

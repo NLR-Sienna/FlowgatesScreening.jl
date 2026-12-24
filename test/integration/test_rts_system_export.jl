@@ -3,7 +3,10 @@ function check_rts_system_export(sys, selection; directory)
     @test isfile(get_system_path(bundle))
     reloaded = PSY.System(get_system_path(bundle))
     @test IS.get_uuid(reloaded) == IS.get_uuid(sys)
-    @test isequal(PSY.get_forecast_summary_table(reloaded), PSY.get_forecast_summary_table(sys))
+    @test isequal(
+        PSY.get_forecast_summary_table(reloaded),
+        PSY.get_forecast_summary_table(sys),
+    )
     @test isempty(PSY.get_supplemental_attributes(PSY.Outage, sys))
 
     manifest = get_manifest(bundle)

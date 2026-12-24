@@ -30,7 +30,8 @@ function _rank_pairs(input::RealizedFlows, circuits::Vector{Circuit};
         slot = mod1(i, batch_size)
         if slot == 1
             stop = min(i + batch_size - 1, length(outages))
-            _fill_lodf_batch!(factors; network, monitors, outages, endpoints, first_outage = i,
+            _fill_lodf_batch!(factors; network, monitors, outages, endpoints,
+                first_outage = i,
                 last_outage = stop)
         end
         oi = outage.arc_index::Int

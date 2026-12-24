@@ -32,7 +32,15 @@ function _transfer_factor(network::PTDFNetwork, monitored::_Arc; outaged::_Arc)
     return network.ptdf[monitored, from] - network.ptdf[monitored, to]
 end
 
-function _fill_lodf_batch!(factors; network, monitors, outages, endpoints, first_outage, last_outage)
+function _fill_lodf_batch!(
+    factors;
+    network,
+    monitors,
+    outages,
+    endpoints,
+    first_outage,
+    last_outage,
+)
     @debug "Computing outage coefficient batch" stage = :screening first_outage last_outage
     for (j, monitor) in enumerate(monitors)
         row = network.ptdf[network.arcs[monitor.arc_index::Int], :]

@@ -116,24 +116,20 @@ certify the resulting schedule.
 
 ## Reliability context
 
-- **Planning:** [NERC TPL-001-5.1, Table 1, Category P1][tpl] includes loss of
-  one transmission circuit among its single-contingency planning events. The
-  example illustrates that event type only, not the full P1 event set or its
-  performance requirements.
-- **Operations:** [NERC FAC-011-4, R5.1.1 and R6.1.1–R6.2.1][fac] includes
-  loss of a transmission circuit in the Reliability Coordinator's operating
-  contingency methodology and distinguishes intact and post-contingency
-  Facility Rating criteria. Its use of emergency ratings depends on the
-  applicable rating and conditions; the toy example assumes the stated
-  emergency rating is applicable during the post-outage interval.
+  - **Planning:** [NERC TPL-001-5.1, Table 1, Category P1](https://www.nerc.com/globalassets/standards/reliability-standards/tpl/tpl-001-5.1.pdf) includes loss of
+    one transmission circuit among its single-contingency planning events. The
+    example illustrates that event type only, not the full P1 event set or its
+    performance requirements.
+  - **Operations:** [NERC FAC-011-4, R5.1.1 and R6.1.1–R6.2.1](https://www.nerc.com/globalassets/standards/reliability-standards/fac/fac-011-4.pdf) includes
+    loss of a transmission circuit in the Reliability Coordinator's operating
+    contingency methodology and distinguishes intact and post-contingency
+    Facility Rating criteria. Its use of emergency ratings depends on the
+    applicable rating and conditions; the toy example assumes the stated
+    emergency rating is applicable during the post-outage interval.
 
 This fixed-injection DC screen checks active-power loading only. It does not
 check voltage, stability, cascading, or all required contingencies; nor does it
 establish a System Operating Limit, approve use of an emergency rating, or
 demonstrate compliance. Consult the applicable Reliability Coordinator
-methodology and the [NERC Reliability Standards index][nerc] for the
+methodology and the [NERC Reliability Standards index](https://www.nerc.com/standards/reliability-standards) for the
 requirements in the study's jurisdiction.
-
-[tpl]: https://www.nerc.com/globalassets/standards/reliability-standards/tpl/tpl-001-5.1.pdf
-[fac]: https://www.nerc.com/globalassets/standards/reliability-standards/fac/fac-011-4.pdf
-[nerc]: https://www.nerc.com/standards/reliability-standards

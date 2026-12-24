@@ -35,6 +35,12 @@ jobs:
           node-version: '22'
       - name: Install Mermaid renderer
         run: npm install --prefix docs --no-save --no-package-lock @mermaid-js/mermaid-cli@11.4.2
+      - name: Use system Chrome for Mermaid on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          # The runner's Chrome installation has an AppArmor profile for its sandbox.
+          chrome="$(command -v google-chrome)"
+          echo "PUPPETEER_EXECUTABLE_PATH=$chrome" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
 
