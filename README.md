@@ -15,22 +15,62 @@
 [coverage-img]: https://codecov.io/gh/NLR-Sienna/FlowgatesScreening.jl/branch/main/graph/badge.svg
 [coverage-url]: https://app.codecov.io/gh/NLR-Sienna/FlowgatesScreening.jl
 
-The package docs links become available after the first GitHub Pages deployment
-from `main` (`dev`) and the first tagged release deployment (`stable`).
-
 > **Experimental software.** FlowgatesScreening.jl is an experimental NLR
 > package built for internal use. Its API, methods and result formats may
 > change. Review the assumptions, exclusions and validation results before
 > using the output in a study.
 
-FlowgatesScreening.jl is being developed to identify pairs of transmission
-circuits where losing one could overload the other. See [issue #1](https://github.com/NLR-Sienna/FlowgatesScreening.jl/issues/1)
-for the v0.1 scope and acceptance criteria. The package does not establish
-full N-1 or AC security or execute downstream SCUC.
+`FlowgatesScreening.jl` is a Julia package for screening transmission
+contingencies in power system operations studies. It identifies pairs of
+circuits where the loss of one could overload the other. The objectives of
+the package are to:
 
-Start with the [RTS-GMLC tutorial](docs/src/tutorials/screen_rts_gmlc.jl) for
-a caller-configured UC, or the [saved UC tutorial](docs/src/tutorials/screen_saved_uc_results.jl)
-if you already have results and a producer receipt. Run `julia --project -e
-'using Pkg; Pkg.test()'` for the solver-independent suite.
+- Rank outage–monitor pairs using line outage distribution factors (LODFs)
+  and hourly flows from a base dispatch.
+- Validate selected pairs against independent DC power flow solves and
+  network sensitivity checks.
+- Export validated pairs as native PowerSystems outage attributes for use in
+  downstream security-constrained unit commitment (SCUC) studies.
 
-FlowgatesScreening.jl is released under the [BSD license](LICENSE).
+The package screens active-power loading under single-circuit outages. It
+does not establish full N-1 or AC security or run downstream SCUC.
+
+## Installation
+
+Use Julia 1.10 or later. To install the package from a local checkout, run
+the following in the Julia REPL from the repository root:
+
+```julia
+import Pkg
+Pkg.develop(path=pwd())
+```
+
+## Usage
+
+`FlowgatesScreening.jl` uses [PowerSystems.jl](https://github.com/Sienna-Platform/PowerSystems.jl)
+for network data and loads its [PowerSimulations.jl](https://github.com/Sienna-Platform/PowerSimulations.jl)
+extension when both packages are loaded. The extension supports two
+workflows:
+
+- **Run a base-case unit commitment (UC).** The [RTS-GMLC tutorial](docs/src/tutorials/screen_rts_gmlc.jl)
+  shows how to supply a PowerSimulations problem template and optimizer.
+- **Screen saved UC results.** The [saved UC tutorial](docs/src/tutorials/screen_saved_uc_results.jl)
+  shows how to use finalized results and a producer receipt without rerunning UC.
+
+See [Getting started](docs/src/getting_started.md) for the tutorial environment
+and the [LODF explanation](docs/src/explanation/lodf.md) for the method and a
+worked three-bus example.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and
+[issue #1](https://github.com/NLR-Sienna/FlowgatesScreening.jl/issues/1) for
+the v0.1 scope. Run the solver-independent tests from the repository root:
+
+```sh
+julia --project -e 'using Pkg; Pkg.test()'
+```
+
+## License
+
+`FlowgatesScreening.jl` is released under the [BSD license](LICENSE).
