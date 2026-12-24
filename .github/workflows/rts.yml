@@ -1,0 +1,42 @@
+name: RTS integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * 1-5"
+
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Resolve integration environment
+        run: julia --project=test/integration -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+      - name: Short RTS screen, validation, and reload
+        if: github.event_name == 'pull_request'
+        run: julia --project=test/integration --startup-file=no test/integration/runtests.jl
+      - name: Rolling RTS and downstream SCUC
+        if: github.event_name != 'pull_request'
+        run: julia --project=test/integration --startup-file=no test/integration/runtests.jl --full
+      - name: RTS timing and allocations
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          set -e
+          for mode in selected full; do
+            for batch in 8 32; do
+              julia --project=test/integration --startup-file=no test/integration/benchmark_screening.jl "$mode" "$batch"
+            done
+          done
