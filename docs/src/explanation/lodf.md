@@ -77,6 +77,76 @@ is checked before selected pairs can be exported.
 
 *Figure: Keep exclusions distinct from valid below-threshold evaluations.*
 
+## Screening exclusions
+
+[`get_exclusions`](@ref) reports one row per excluded circuit and role, with
+`id`, `role`, `reason`, and `status = :not_evaluated`. The `:outage` role is
+the circuit removed in the contingency; the `:monitor` role is the circuit
+whose post-outage flow would be checked. A circuit may be excluded in one
+role and still be eligible in the other. Warnings group rows by role and
+reason, so a count is not a count of evaluated pairs or an overload count.
+Use [`get_branches`](@ref) to inspect the endpoints, ratings, and
+matrix mapping for an individual circuit. The inventory covers AC
+transmission components; equipment outside that inventory, such as HVDC
+links, does not get an exclusion row.
+
+The screen reports the first applicable reason for each role. It checks
+these common reasons first, in order:
+
+  - `:unavailable`: The circuit or at least one of its terminal buses is
+    marked unavailable in the input system.
+  - `:unsupported_type`: The AC transmission component is neither a
+    `Line` nor a `MonitoredLine`. For example, a transformer may be modeled
+    in the network without being an eligible outage or monitor.
+  - `:remapped_terminal`: A physical terminal bus is not retained as itself
+    in the PTDF network, so the original circuit endpoints cannot be used
+    directly.
+  - `:parallel_circuit`: More than one available AC transmission component
+    connects the same two physical buses, regardless of orientation. An
+    equivalent arc flow does not identify the MW or outage of an individual
+    circuit, so the screen does not attribute the equivalent to any member.
+  - `:not_direct`: The circuit has no direct PTDF arc in the matrix, or that
+    arc cannot be aligned to its physical endpoints in either direction.
+  - `:invalid_normal_rating`: The effective normal rating is nonfinite or
+    nonpositive. For a `MonitoredLine`, the effective rating is the minimum
+    of its nameplate and its two directional flow limits.
+
+An outage candidate that passes those checks can still be excluded:
+
+  - `:islanding`: The circuit is a bridge in the screened network. Removing
+    it would split a connected part of the network, so a single-network
+    LODF is not used for that outage.
+  - `:near_singular`: The LODF denominator, one minus the outage circuit's
+    own transfer factor, is nonfinite or at or below the configured
+    denominator tolerance. Dividing by it would not give a reliable
+    redistribution estimate. Bridges are reported as `:islanding` first.
+
+A monitor candidate that passes the common checks needs an emergency rating:
+
+  - `:missing_emergency_rating`: No emergency rating is supplied and
+    `missing_emergency_rating = :exclude`. The default `:normal` policy
+    uses the nameplate fallback instead for a missing value.
+  - `:invalid_emergency_rating`: The supplied emergency rating is nonfinite
+    or nonpositive. The missing-rating fallback does not replace a supplied
+    invalid rating.
+
+Finally, the screen applies the configured filters independently to each
+role, in this order:
+
+  - `:not_selected_by_selector`: The native PowerSystems selector did not
+    match the circuit.
+  - `:not_selected_by_type`: The circuit is a supported type but is outside
+    the types requested for this role.
+  - `:not_allowlisted`: The role has a nonempty allowlist that does not
+    include this circuit's `Type:name` identifier.
+  - `:below_min_kv`: The lower of the two terminal base voltages is below
+    the larger of the global and role-specific voltage floors.
+
+An eligible circuit is not paired with itself. That skipped combination
+does not create an exclusion row. Likewise, an evaluated pair at or below the
+caution threshold is **not** an exclusion, even if its score is omitted
+from a selected-only result.
+
 ## Worked example: an intact dispatch can pass and still need an N−1 constraint
 
 Take a three-bus triangle with equal line reactances, 90 MW injected at A,
