@@ -33,8 +33,9 @@ julia --project=docs docs/test_tutorials.jl
 julia --project=docs docs/make.jl
 ```
 
-GitHub Actions builds and checks the documentation on Linux, Windows, and
-macOS before Documenter updates the versioned site on `gh-pages`. The Pages
+GitHub Actions runs the tutorials and builds the documentation on Ubuntu
+before Documenter updates the versioned site on `gh-pages`. Package tests
+still run separately on Linux, Windows, and macOS. The Pages
 source is **GitHub Actions**, not **Deploy from a branch**: a separate job
 publishes the complete `gh-pages` tree on a `main` or version-tag run. To
 republish `/dev/`, run **Documentation** manually from `main`. Pull request
