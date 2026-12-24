@@ -52,8 +52,31 @@ jobs:
         run: julia --project=docs --startup-file=no docs/test_tutorials.jl
       - name: Build documentation
         run: julia --project=docs --color=yes docs/make.jl
-      - name: Deploy documentation
+      - name: Upload checked site
         if: matrix.os == 'ubuntu-latest' && github.event_name != 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-site
+          path: docs/build
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Install dependencies
+        run: julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-site
+          path: docs/build
+      - name: Deploy documentation
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
