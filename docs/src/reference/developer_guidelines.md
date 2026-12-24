@@ -32,3 +32,11 @@ julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
 julia --project=docs docs/test_tutorials.jl
 julia --project=docs docs/make.jl
 ```
+
+GitHub Actions builds and checks the documentation on Linux, Windows, and
+macOS before Documenter updates the versioned site on `gh-pages`. The Pages
+source is **GitHub Actions**, not **Deploy from a branch**: a separate job
+publishes the complete `gh-pages` tree on a `main` or version-tag run. To
+republish `/dev/`, run **Documentation** manually from `main`. Pull request
+previews and their cleanup update `gh-pages`, but those changes reach the
+public site only on the next Pages publish.
