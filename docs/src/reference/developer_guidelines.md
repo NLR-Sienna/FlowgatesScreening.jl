@@ -10,11 +10,18 @@ documentation in detail:
 
 Pull requests are always welcome to fix bugs or add additional modeling capabilities.
 
-Run core tests with `julia --project -e 'using Pkg; Pkg.test()'`. The RTS
-integration environment is separate from the core package; initialize it
+Run core tests with `julia --project -e 'using Pkg; Pkg.test()'`. The core
+runner loads `test/unit/` for contracts and failures and `test/numerical/`
+for analytical comparisons. Neither group needs PSI, PSB, or an optimizer.
+
+The RTS integration environment is separate from the core package; initialize it
 with `julia --project=test/integration -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'`.
-Run `julia --project=test/integration test/integration/runtests.jl --full`
-for rolling baseline and downstream SCUC checks.
+Run `julia --project=test/integration test/integration/runtests.jl` for the
+short baseline, screening, validation, native export, and physical regression
+checks. Add `--full` to check two input paths on the same rolling dispatch
+and solve a downstream native SCUC model. The RTS runner loads
+`test/regression/`; core tests never load it. Archive comparisons remain a
+test-only benchmark, not an archive replay or integrity test suite.
 
 The documentation build needs Node.js and the pinned Mermaid CLI. It does
 not require Mermaid in the core package's Julia environment.
