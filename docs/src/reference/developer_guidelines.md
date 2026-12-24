@@ -33,6 +33,11 @@ julia --project=docs docs/test_tutorials.jl
 julia --project=docs docs/make.jl
 ```
 
+The tutorial runner shares one verified 24-hour UC execution across the three
+saved-results examples. Running any of those examples on its own creates a
+temporary execution instead. The export tutorial keeps a 48-hour lookahead
+and screens only the 24-hour implemented interval.
+
 GitHub Actions runs the tutorials and builds the documentation on Ubuntu
 before Documenter updates the versioned site on `gh-pages`. Package tests
 still run separately on Linux, Windows, and macOS. The Pages

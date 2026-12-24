@@ -41,9 +41,14 @@ tutorial_optimizer() = PSI.optimizer_with_attributes(
     HiGHS.Optimizer, "threads" => 1, "mip_rel_gap" => 0.01,
 )
 
-function tutorial_saved_run(sys, directory; steps = 1, template = tutorial_template())
+function tutorial_saved_run(
+    sys, directory;
+    steps = 1,
+    template = tutorial_template(),
+    horizon::Hour = Hour(48),
+)
     model = PSI.DecisionModel{PSI.UnitCommitmentProblem}(template, deepcopy(sys);
-        name = "UC", optimizer = tutorial_optimizer(), horizon = Hour(48),
+        name = "UC", optimizer = tutorial_optimizer(), horizon,
         resolution = Hour(1),
         interval = Hour(24))
     models = PSI.SimulationModels(; decision_models = [model])
@@ -58,4 +63,15 @@ function tutorial_saved_run(sys, directory; steps = 1, template = tutorial_templ
         PSI.SimulationResults(directory, "tutorial", 1),
         "UC",
     )
+end
+
+function _with_tutorial_saved_run(f)
+    if @isdefined TUTORIAL_SHARED_RUN
+        return f(TUTORIAL_SHARED_RUN...)
+    end
+    return mktempdir() do directory
+        sys = tutorial_case()
+        uc = tutorial_saved_run(sys, directory; horizon = Hour(24))
+        f(sys, uc, directory)
+    end
 end

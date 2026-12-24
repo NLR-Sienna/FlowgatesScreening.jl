@@ -5,9 +5,7 @@
 # summaries on a second screen of the same dispatch; no new solver is needed.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
-sys = tutorial_case()
-mktempdir() do directory
-    uc = tutorial_saved_run(sys, directory)
+_with_tutorial_saved_run() do sys, uc, _
     selected = screen_flowgates(sys, uc)
     full = screen_flowgates(sys, uc; store_all_pairs = true)
     @assert isequal(get_selected_pairs(selected), get_selected_pairs(full))

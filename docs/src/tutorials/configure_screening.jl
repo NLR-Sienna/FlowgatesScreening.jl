@@ -5,7 +5,6 @@
 # Construct replacement settings instead of mutating the original.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
-sys = tutorial_case()
 outages = CircuitFilter(;
     selector = PSY.make_selector(PSY.Line),
     types = [PSY.Line],
@@ -28,8 +27,7 @@ catch err
     err isa DomainError || rethrow()
 end
 
-mktempdir() do directory
-    uc = tutorial_saved_run(sys, directory)
+_with_tutorial_saved_run() do sys, uc, _
     screen = screen_flowgates(sys, uc; method, outages, monitors, tolerances)
     effective = get_settings(screen)
     @assert effective.outages.min_kv == 115 && effective.monitors.min_kv == 69

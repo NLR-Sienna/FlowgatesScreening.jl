@@ -9,7 +9,8 @@ import InfrastructureSystems as IS
 sys = tutorial_case()
 initial_time = PSY.get_forecast_initial_timestamp(sys)
 screen = screen_flowgates(sys; template = tutorial_template(), initial_time,
-    duration = Hour(24), optimizer = tutorial_optimizer())
+    duration = Hour(24), horizon = Hour(48), optimizer = tutorial_optimizer())
+@assert get_provenance(screen).metadata["horizon_hours"] == "48"
 @assert get_screened_timestamps(get_coverage(screen)) ==
         collect(initial_time:Hour(1):(initial_time + Hour(23)))
 
