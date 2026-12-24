@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Pre["Pre-contingency"]
+        direction TB
+        PreA["A: +90 MW"] -->|30 MW| PreB["B: 0 MW"]
+        PreB -->|30 MW| PreC["C: -90 MW"]
+        PreA -->|60 MW| PreC
+    end
+    subgraph Post["Post-contingency"]
+        direction TB
+        PostA["A: +90 MW"] -->|90 MW overload| PostB["B: 0 MW"]
+        PostB -->|90 MW overload| PostC["C: -90 MW"]
+        PostA -.-|A-C open| PostC
+    end
