@@ -35,3 +35,22 @@ include("../fixtures/build_triangle_case.jl")
         end
     end
 end
+
+function check_rts_baseline_uc(sys; template, start, duration)
+    @test_throws ArgumentError screen_flowgates(sys;
+        template = PSI.ProblemTemplate(PSI.PTDFPowerModel),
+        initial_time = start, duration, optimizer = HiGHS.Optimizer)
+    original_model = PSI.get_model(template, PSY.ThermalStandard)
+    forecast_before = PSY.get_forecast_summary_table(sys)
+    units_before = PSY.get_units_base(sys)
+    screen = screen_flowgates(sys; template, initial_time = start, duration,
+        optimizer = tutorial_optimizer(), caution_fraction = 0.9)
+    @test get_realized_hours(get_coverage(screen)) == Dates.value(duration)
+    @test get_screened_timestamps(get_coverage(screen)) ==
+          collect(start:Hour(1):(start + duration - Hour(1)))
+    @test get_provenance(screen).verified_origin
+    @test PSI.get_model(template, PSY.ThermalStandard) === original_model
+    @test isequal(PSY.get_forecast_summary_table(sys), forecast_before)
+    @test PSY.get_units_base(sys) == units_before
+    return screen
+end

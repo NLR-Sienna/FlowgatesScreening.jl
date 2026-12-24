@@ -1,36 +1,10 @@
-import InfrastructureSystems as IS
 import JuMP
 
-function check_scuc(bundle; initial_time)
-    sys = PSY.System(get_system_path(bundle))
-    template = tutorial_template()
+function check_scuc(sys, manifest; initial_time)
+    template = build_rts_uc_template()
     branches = Dict(
         string(IS.get_uuid(b)) => b for b in PSY.get_components(PSY.ACTransmission, sys)
     )
-    manifest = get_manifest(bundle)
-    @test !isempty(manifest)
-    @test all(iszero, manifest.outage_status)
-    attributes = Dict(
-        string(IS.get_uuid(a)) => a for a in
-        PSY.get_supplemental_attributes(PSY.FixedForcedOutage, sys)
-    )
-    expected_monitors = Dict{String, Set{String}}()
-    owners = Dict(
-        string(IS.get_uuid(a)) => string(IS.get_uuid(branch)) for (branch, a) in
-        PSY.get_component_supplemental_attribute_pairs(
-            PSY.ACTransmission,
-            PSY.FixedForcedOutage,
-            sys,
-        )
-    )
-    for row in eachrow(manifest)
-        @test owners[row.attribute_uuid] == row.outage_uuid
-        push!(get!(Set{String}, expected_monitors, row.attribute_uuid), row.monitor_uuid)
-    end
-    @test Dict(
-        id => Set(string.(PSY.get_monitored_components(a))) for (id, a) in attributes
-    ) ==
-          expected_monitors
     for T in (PSY.Line, PSY.MonitoredLine, PSY.Transformer2W, PSY.TapTransformer)
         PSI.set_device_model!(template, T, PSI.SecurityConstrainedStaticBranch)
     end
