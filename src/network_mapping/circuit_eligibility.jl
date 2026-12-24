@@ -38,7 +38,7 @@ function _ratings(branch::Union{PSY.Line, PSY.MonitoredLine}, settings; base)
 end
 
 function _role_reason(role::ResolvedFilter, branch; min_kv)
-    IS.get_uuid(branch) in role.matched_uuids || return :not_selected_by_selector
+    insorted(IS.get_uuid(branch), role.matched_uuids) || return :not_selected_by_selector
     string(nameof(typeof(branch))) in role.types || return :not_selected_by_type
     isempty(role.allow) || _circuit_id(branch) in role.allow || return :not_allowlisted
     arc = PSY.get_arc(branch)
