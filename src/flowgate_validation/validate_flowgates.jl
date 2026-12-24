@@ -26,13 +26,15 @@ results. These checks do not establish exhaustive N-1 or AC security.
 function validate_flowgates(sys::PSY.System, result::ScreeningResult)
     _screen_digest(result) == result.digest ||
         throw(ArgumentError("screening result was modified; rescreen before validation"))
+    _check_scope_evidence(sys, _scope_evidence(result.settings))
     network = _build_network(sys)
     network.system_digest == result.input.layout.system_digest ||
         throw(ArgumentError("screening system differs from the current system"))
     return _validate(result.settings.method, result; sys, network)
 end
 
-function _validate(::LODFScreening, result::ScreeningResult; sys, network)
+function _validate(::LODFScreening, result::ScreeningResult;
+    sys::PSY.System, network::PTDFNetwork)
     selected = get_selected_pairs(result)
     dc = _empty_dc_table()
     modf = _empty_modf_table()
@@ -61,7 +63,8 @@ function _validate(::LODFScreening, result::ScreeningResult; sys, network)
             expected_dc_count modf_rows = size(modf, 1)
         ValidatedSelection(selected, Val(:checked);
             system_digest = network.system_digest,
-            screen_digest = result.digest, checks_digest = _checks_digest(dc, modf))
+            screen_digest = result.digest, checks_digest = _checks_digest(dc, modf),
+            geography = _scope_evidence(result.settings))
     else
         @error "Required flowgate checks did not pass; inspect validation diagnostics" stage =
             :validation status

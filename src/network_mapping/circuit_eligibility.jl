@@ -37,14 +37,15 @@ function _ratings(branch::Union{PSY.Line, PSY.MonitoredLine}, settings; base)
     return (normal, emergency, :rating_b)
 end
 
-function _role_reason(role::ResolvedFilter, branch; min_kv)
-    insorted(IS.get_uuid(branch), role.matched_uuids) || return :not_selected_by_selector
+function _role_reason(role::ResolvedFilter, branch::PSY.ACTransmission; min_kv::Float64)
+    uuid = IS.get_uuid(branch)
+    insorted(uuid, role.matched_uuids) || return :not_selected_by_selector
     string(nameof(typeof(branch))) in role.types || return :not_selected_by_type
     isempty(role.allow) || _circuit_id(branch) in role.allow || return :not_allowlisted
     arc = PSY.get_arc(branch)
     min(PSY.get_base_voltage(PSY.get_from(arc)), PSY.get_base_voltage(PSY.get_to(arc))) >=
     max(min_kv, role.min_kv) || return :below_min_kv
-    return nothing
+    return _geographic_reason(role.geography, uuid)
 end
 
 function _build_circuits(sys::PSY.System, network::PTDFNetwork; settings)

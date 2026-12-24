@@ -9,12 +9,16 @@ struct ValidatedSelection
     system_digest::String
     screen_digest::String
     checks_digest::String
+    geography::_RoleGeographicEvidence
     seal::String
 
     function ValidatedSelection(pairs::DataFrame, ::Val{:checked};
-        system_digest::String, screen_digest::String, checks_digest::String)
-        seal = _selection_seal(pairs, (system_digest, screen_digest, checks_digest))
-        return new(copy(pairs), system_digest, screen_digest, checks_digest, seal)
+        system_digest::String, screen_digest::String, checks_digest::String,
+        geography::_RoleGeographicEvidence)
+        evidence = deepcopy(geography)
+        seal =
+            _selection_seal(pairs, (system_digest, screen_digest, checks_digest, evidence))
+        return new(copy(pairs), system_digest, screen_digest, checks_digest, evidence, seal)
     end
 end
 
@@ -83,7 +87,8 @@ function _write_table!(io::IO, table::DataFrame)
 end
 
 function _check_seal(selection::ValidatedSelection)
-    digests = (selection.system_digest, selection.screen_digest, selection.checks_digest)
+    digests = (selection.system_digest, selection.screen_digest, selection.checks_digest,
+        selection.geography)
     _selection_seal(selection.pairs, digests) == selection.seal ||
         throw(ArgumentError("validated selection was modified; rescreen and validate"))
     return

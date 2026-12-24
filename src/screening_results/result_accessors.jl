@@ -2,6 +2,9 @@
     get_branches(result::ScreeningResult) -> DataFrame
 
 Return the circuit inventory with directed mappings, MW ratings and role eligibility.
+Join `uuid` to `outage_uuid` or `monitor_uuid` in the score tables. The columns
+`from_area`, `to_area`, `from_load_zone` and `to_load_zone` reflect physical
+terminal direction, with `missing` for unassigned terminals.
 """
 get_branches(result::ScreeningResult) = copy(result.branches)
 
@@ -42,9 +45,22 @@ Return a copy of the run's coverage counts and screened calendar.
 """
 get_coverage(result::ScreeningResult) = deepcopy(result.coverage)
 
+_geography_view(::Nothing) = (; areas = String[], load_zones = String[],
+    geographic_uuids = nothing, incomplete_geographic_uuids = UUID[],
+    geographic_assignment_digest = nothing)
+
+_geography_view(scope::ResolvedGeography) = (;
+    areas = copy(scope.evidence.criteria.areas),
+    load_zones = copy(scope.evidence.criteria.load_zones),
+    geographic_uuids = copy(scope.matched_uuids),
+    incomplete_geographic_uuids = copy(scope.incomplete_uuids),
+    geographic_assignment_digest = scope.evidence.digest,
+)
+
 _filter_view(f::ResolvedFilter) =
     (; f.selector_name, matched_uuids = copy(f.matched_uuids),
-        types = copy(f.types), f.min_kv, allow = copy(f.allow))
+        types = copy(f.types), f.min_kv, allow = copy(f.allow),
+        _geography_view(f.geography)...)
 
 _settings_view(s::ScreeningSettings) = (; s.method, s.caution_fraction,
     screening_windows = copy(s.screening_windows), s.min_kv,
@@ -59,6 +75,11 @@ _settings_view(s::ScreeningSettings) = (; s.method, s.caution_fraction,
     get_settings(result::ScreeningResult) -> NamedTuple
 
 Return copied screening settings with effective voltage floors and resolved UUIDs.
+For each role, `matched_uuids` records native selector matches independently
+of `geographic_uuids` (`nothing` for unrestricted geography). Neither is the
+final eligible set; see [`get_branches`](@ref) for eligibility.
+`incomplete_geographic_uuids` lists physical circuits whose scope match
+could not be determined from the available assignments.
 """
 get_settings(result::ScreeningResult) = _settings_view(result.settings)
 

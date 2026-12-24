@@ -23,11 +23,25 @@ function _screen_realized(sys::PSY.System, input::RealizedFlows;
     return _screen(settings.method, input; sys, network, settings)
 end
 
-function _branch_inventory(circuits::Vector{Circuit}, network::PTDFNetwork)
+_topology_name(::Nothing) = missing
+_topology_name(topology::PSY.AggregationTopology) = String(PSY.get_name(topology))
+
+function _branch_inventory(circuits::Vector{Circuit}, network::PTDFNetwork; sys::PSY.System)
+    geography = Dict(
+        PSY.get_number(bus) =>
+            (_topology_name(PSY.get_area(bus)), _topology_name(PSY.get_load_zone(bus)))
+        for bus in PSY.get_components(PSY.ACBus, sys)
+    )
     return DataFrame(;
         id = [c.id for c in circuits], uuid = [string(c.uuid) for c in circuits],
         type = [c.type for c in circuits], from = [c.physical[1] for c in circuits],
         to = [c.physical[2] for c in circuits],
+        from_area = Union{Missing, String}[geography[c.physical[1]][1] for c in circuits],
+        to_area = Union{Missing, String}[geography[c.physical[2]][1] for c in circuits],
+        from_load_zone =
+        Union{Missing, String}[geography[c.physical[1]][2] for c in circuits],
+        to_load_zone =
+        Union{Missing, String}[geography[c.physical[2]][2] for c in circuits],
         matrix_arc = [
             isnothing(c.arc_index) ? nothing : network.arcs[c.arc_index] for c in circuits
         ],
