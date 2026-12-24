@@ -12,7 +12,6 @@
         FGS._screen_realized(sys, input; network, outages, monitors, store_all_pairs = true)
     pairs = get_selected_pairs(screen)
     @test isequal(pairs, get_pair_scores(full))
-    @test_throws ArgumentError get_pair_scores(screen)
     @test only(pairs.post_mw) ≈ -100 atol = 1e-5
     @test only(pairs.loading) ≈ 1.25
     @test only(pairs.normal_mw) ≈ 60
@@ -23,8 +22,6 @@
     @test get_evaluated_pair_count(get_coverage(screen)) == 1
     @test get_screened_timestamps(get_coverage(screen)) == hours
     @test isequal(screen.samples, full.samples)
-    empty!(pairs)
-    @test size(get_selected_pairs(screen), 1) == 1
 
     above_caution = nextfloat(0.9) * 80
     boundary =

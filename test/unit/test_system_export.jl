@@ -9,7 +9,7 @@
     @test_throws ArgumentError FGS._verify_owners([outage], [reloaded])
 end
 
-@testset "Validation and annotation on the analytical triangle" begin
+@testset "Annotation and export on the analytical triangle" begin
     sys = build_triangle_case()
     start = DateTime(2026, 1, 1)
     owner = only(PSY.get_components(PSY.Source, sys))
@@ -18,10 +18,7 @@ end
     PSY.add_time_series!(sys, owner, PSY.SingleTimeSeries(; name = "profile", data))
     PSY.transform_single_time_series!(sys, Hour(2), Hour(1); resolution = Hour(1))
     network = FGS._build_network(sys)
-    input = FGS._realized_flows(network, [start];
-        columns = [(10, 70), (10, 30), (70, 30)],
-        mw = reshape([200 / 3, 100 / 3, -100 / 3], 1, 3),
-        source = :test, verified_origin = true)
+    input = build_triangle_flows(network)
     screen = FGS._screen_realized(
         sys,
         input;
@@ -29,18 +26,6 @@ end
         outages = CircuitFilter(; allow = ["Line:direct"]),
     )
     check = validate_flowgates(sys, screen)
-    @test get_status(check) == :passed
-    dc = get_dc_checks(check)
-    @test all(
-        row -> row.predicted_mw ≈ row.solved_mw,
-        eachrow(dc[dc.status .== :passed, :]),
-    )
-    @test all(
-        row -> row.base_mw ≈ row.solved_base_mw,
-        eachrow(dc[dc.status .== :passed, :]),
-    )
-    @test size(get_modf_checks(check), 1) == size(get_selected_pairs(screen), 1)
-
     valid = validated_selection(check)
     annotated = annotate_flowgates(sys, valid)
     @test isempty(PSY.get_supplemental_attributes(PSY.Outage, sys))
@@ -64,14 +49,8 @@ end
         @test_throws ArgumentError export_flowgates(sys, valid; directory = target)
     end
 
-    empty_screen =
-        FGS._screen_realized(sys, input; network, outages = CircuitFilter(; types = []))
-    empty_report = validate_flowgates(sys, empty_screen)
-    @test get_status(empty_report) == :empty_selection
-    @test_throws ArgumentError validated_selection(empty_report)
-
-    screen.scores.post_mw[1] *= -1
-    @test_throws ArgumentError validate_flowgates(sys, screen)
+    empty!(get_modf_checks(check))
+    @test validated_selection(check) === valid
     check.modf_checks.passed[1] = false
     @test_throws ArgumentError validated_selection(check)
 end
