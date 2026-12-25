@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Screen by area and load zone · FlowgatesScreening.jl</title><meta name="title" content="Screen by area and load zone · FlowgatesScreening.jl"/><meta property="og:title" content="Screen by area and load zone · FlowgatesScreening.jl"/><meta property="twitter:title" content="Screen by area and load zone · FlowgatesScreening.jl"/><meta name="description" content="Documentation for FlowgatesScreening.jl."/><meta property="og:description" content="Documentation for FlowgatesScreening.jl."/><meta property="twitter:description" content="Documentation for FlowgatesScreening.jl."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">FlowgatesScreening.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Welcome Page</a></li><li><a class="tocitem" href="../../getting_started/">Getting started</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../generated_screen_rts_gmlc/">Screen RTS-GMLC</a></li><li><a class="tocitem" href="../generated_screen_saved_uc_results/">Use saved UC results</a></li><li><a class="tocitem" href="../generated_configure_uc_template/">Configure UC</a></li><li><a class="tocitem" href="../generated_configure_screening/">Configure screening</a></li><li class="is-active"><a class="tocitem" href>Screen by area and load zone</a><ul class="internal"><li><a class="tocitem" href="#Set-up-a-local-Julia-environment"><span>Set up a local Julia environment</span></a></li><li><a class="tocitem" href="#Shared-setup:-imports,-template,-and-solver"><span>Shared setup: imports, template, and solver</span></a></li><li><a class="tocitem" href="#Discover-actual-areas-and-zones"><span>Discover actual areas and zones</span></a></li><li><a class="tocitem" href="#1.-Screen-a-single-area"><span>1. Screen a single area</span></a></li><li><a class="tocitem" href="#2.-Screen-multiple-areas"><span>2. Screen multiple areas</span></a></li><li><a class="tocitem" href="#3.-Use-different-scopes-for-outages-and-monitors"><span>3. Use different scopes for outages and monitors</span></a></li><li><a class="tocitem" href="#4.-Screen-by-load-zone"><span>4. Screen by load zone</span></a></li><li><a class="tocitem" href="#5.-Combine-a-native-selector-with-geography"><span>5. Combine a native selector with geography</span></a></li><li><a class="tocitem" href="#Main:-run-the-five-studies-with-different-Geographic-scopes-on-one-saved-dispatch"><span>Main: run the five studies with different Geographic scopes on one saved dispatch</span></a></li><li><a class="tocitem" href="#Check-the-result"><span>Check the result</span></a></li></ul></li><li><a class="tocitem" href="../generated_inspect_screening_results/">Inspect results</a></li><li><a class="tocitem" href="../generated_export_flowgate_system/">Export a Sienna system for SCUC</a></li></ul></li><li><span class="tocitem">How to...</span><ul><li><a class="tocitem" href="../../how_to_guides/workflow/">Run and troubleshoot screening</a></li></ul></li><li><span class="tocitem">Explanation</span><ul><li><a class="tocitem" href="../../explanation/lodf/">LODF screening</a></li><li><a class="tocitem" href="../../explanation/validation/">Validation evidence</a></li></ul></li><li><span class="tocitem">Reference</span><ul><li><a class="tocitem" href="../../reference/glossary/">Glossary</a></li><li><a class="tocitem" href="../../reference/public/">Public API</a></li><li><input class="collapse-toggle" id="menuitem-6-3" type="checkbox"/><label class="tocitem" for="menuitem-6-3"><span class="docs-label">Developers</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../reference/developer_guidelines/">Developer Guidelines</a></li><li><a class="tocitem" href="../../reference/internal/">Internals</a></li></ul></li><li><a class="tocitem" href="../../reference/roadmap/">Roadmap</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Screen by area and load zone</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Screen by area and load zone</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/NLR-Sienna/FlowgatesScreening.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/NLR-Sienna/FlowgatesScreening.jl/blob/main/docs/src/tutorials/_run_screen_by_geography.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Screen-flowgates-by-area-and-load-zone"><a class="docs-heading-anchor" href="#Screen-flowgates-by-area-and-load-zone">Screen flowgates by area and load zone</a><a id="Screen-flowgates-by-area-and-load-zone-1"></a><a class="docs-heading-anchor-permalink" href="#Screen-flowgates-by-area-and-load-zone" title="Permalink"></a></h1><p><em>To follow along, you can download this tutorial as a <a href="https://nlr-sienna.github.io/FlowgatesScreening.jl/dev/tutorials/_run_screen_by_geography.jl">Julia script (.jl)</a> or <a href="https://nlr-sienna.github.io/FlowgatesScreening.jl/dev/tutorials/generated_screen_by_geography.ipynb">Jupyter notebook (.ipynb)</a>.</em> <em>The setup is included in both downloads. Run the script with <code>julia --project=. _run_screen_by_geography.jl</code> from the tutorial environment.</em></p><p>Which physical outages and monitors should a regional study evaluate? Start with the full RTS-GMLC electrical model and one verified, 24-hour realized N-0 dispatch. Compare five candidate scopes without solving UC again. This experimental DC screen ranks overload candidates; it is neither an AC reliability assessment nor a calculation of interrupted load.</p><h2 id="Set-up-a-local-Julia-environment"><a class="docs-heading-anchor" href="#Set-up-a-local-Julia-environment">Set up a local Julia environment</a><a id="Set-up-a-local-Julia-environment-1"></a><a class="docs-heading-anchor-permalink" href="#Set-up-a-local-Julia-environment" title="Permalink"></a></h2><p>Use Julia 1.10 or newer. From a checkout use the <code>docs</code> environment, which constrains compatible dependency versions:</p><pre><code class="language-sh hljs">julia --project=docs -e &#39;using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()&#39;</code></pre><p>For a standalone download, open <code>julia --project=.</code> in a new directory and run the following in the REPL once. Use the same package revision as the documentation if following a versioned release.</p><pre><code class="language-julia hljs">using Pkg
+Pkg.Registry.add(&quot;General&quot;)
+Pkg.Registry.add(url = &quot;https://github.com/NREL/JuliaRegistry.git&quot;)
+Pkg.add(url = &quot;https://github.com/NLR-Sienna/FlowgatesScreening.jl&quot;)
+Pkg.add([
+    PackageSpec(name = &quot;PowerSystems&quot;, version = &quot;~5.12.5&quot;),
+    PackageSpec(name = &quot;PowerSimulations&quot;, version = &quot;~0.38.5&quot;),
+    PackageSpec(name = &quot;PowerSystemCaseBuilder&quot;, version = &quot;~2.6.1&quot;),
+    PackageSpec(name = &quot;HydroPowerSimulations&quot;, version = &quot;~0.19.1&quot;),
+    PackageSpec(name = &quot;StorageSystemsSimulations&quot;, version = &quot;~0.20.0&quot;),
+    PackageSpec(name = &quot;InfrastructureSystems&quot;, version = &quot;~3.6.3&quot;),
+    PackageSpec(name = &quot;OrderedCollections&quot;, version = &quot;1&quot;),
+    PackageSpec(name = &quot;HiGHS&quot;, version = &quot;1&quot;),
+])</code></pre><p>OrderedCollections 1.x is needed when building PSI 0.38.5 models. Select a Jupyter Julia kernel using that project for the notebook, then run cells from top to bottom. For a script, run <code>julia --project=. downloaded_file.jl</code> using its actual filename. The first run may download public RTS-GMLC data; UC outputs for these examples live in temporary directories.</p><h2 id="Shared-setup:-imports,-template,-and-solver"><a class="docs-heading-anchor" href="#Shared-setup:-imports,-template,-and-solver">Shared setup: imports, template, and solver</a><a id="Shared-setup:-imports,-template,-and-solver-1"></a><a class="docs-heading-anchor-permalink" href="#Shared-setup:-imports,-template,-and-solver" title="Permalink"></a></h2><p>PowerSystemCaseBuilder loads <code>RTS_GMLC_DA_sys</code>, the public day-ahead RTS-GMLC benchmark with transmission, device, and hourly forecast data. The system is the full electrical case, not a regional subset. The functions in this section prepare inputs; the <strong>Main</strong> section below shows what to run.</p><pre><code class="language-julia hljs">using Dates
+using FlowgatesScreening
+import HiGHS
+import HydroPowerSimulations as HPS
+import PowerSimulations as PSI
+import PowerSystemCaseBuilder as PSB
+import PowerSystems as PSY
+import StorageSystemsSimulations as SSS</code></pre><p>A PSI <code>ProblemTemplate</code> specifies how to model the study: a PTDF network, device commitment or dispatch, static transmission limits, and reserve services. No default template can infer these choices for an arbitrary system.</p><pre><code class="language-julia hljs">function tutorial_template()
+    template = PSI.ProblemTemplate(PSI.NetworkModel(PSI.PTDFPowerModel))
+    for (device, formulation) in (
+        (PSY.ThermalStandard, PSI.ThermalBasicUnitCommitment),
+        (PSY.RenewableDispatch, PSI.RenewableFullDispatch),
+        (PSY.RenewableNonDispatch, PSI.FixedOutput),
+        (PSY.PowerLoad, PSI.StaticPowerLoad),
+        (PSY.InterruptiblePowerLoad, PSI.PowerLoadInterruption),
+        (PSY.HydroDispatch, HPS.HydroDispatchRunOfRiver),
+        (PSY.HydroReservoir, HPS.HydroEnergyModelReservoir),
+        (PSY.HydroTurbine, HPS.HydroTurbineEnergyDispatch),
+        (PSY.SynchronousCondenser, PSI.SynchronousCondenserBasicDispatch),
+        (PSY.EnergyReservoirStorage, SSS.StorageDispatchWithReserves),
+        (PSY.Line, PSI.StaticBranch),
+        (PSY.MonitoredLine, PSI.StaticBranch),
+        (PSY.Transformer2W, PSI.StaticBranch),
+        (PSY.TapTransformer, PSI.StaticBranch),
+        (PSY.TwoTerminalGenericHVDCLine, PSI.HVDCTwoTerminalDispatch),
+    )
+        PSI.set_device_model!(template, device, formulation)
+    end
+    PSI.set_service_model!(template, PSY.VariableReserve{PSY.ReserveUp}, PSI.RangeReserve)
+    PSI.set_service_model!(template, PSY.VariableReserve{PSY.ReserveDown}, PSI.RangeReserve)
+    return template
+end</code></pre><p>HiGHS solves the mixed-integer UC; one thread and a 1% relative MIP gap keep this demonstration modest. Screening uses the dispatch that was actually implemented, not every hour in every lookahead window.</p><pre><code class="language-julia hljs">tutorial_optimizer() = PSI.optimizer_with_attributes(
+    HiGHS.Optimizer, &quot;threads&quot; =&gt; 1, &quot;mip_rel_gap&quot; =&gt; 0.01,
+)</code></pre><p>Build and execute a disk-backed PSI run. Write its producer receipt while the model is available so the saved flows can be matched to the layout. Reopen the <code>UC</code> decision result, the object passed to <code>screen_flowgates</code>.</p><pre><code class="language-julia hljs">function tutorial_saved_run(
+    sys::PSY.System, directory::AbstractString;
+    steps::Int = 1,
+    template::PSI.ProblemTemplate = tutorial_template(),
+    horizon::Hour = Hour(48),
+)
+    model = PSI.DecisionModel{PSI.UnitCommitmentProblem}(template, deepcopy(sys);
+        name = &quot;UC&quot;, optimizer = tutorial_optimizer(), horizon,
+        resolution = Hour(1),
+        interval = Hour(24))
+    models = PSI.SimulationModels(; decision_models = [model])
+    sequence = PSI.SimulationSequence(; models)
+    sim = PSI.Simulation(; name = &quot;tutorial&quot;, models, sequence, steps,
+        initial_time = PSY.get_forecast_initial_timestamp(sys),
+        simulation_folder = directory)
+    build_status = PSI.build!(sim)
+    build_status == PSI.SimulationBuildStatus.BUILT ||
+        error(&quot;Could not build the tutorial UC simulation: $build_status&quot;)
+    run_status = PSI.execute!(sim)
+    run_status == PSI.RunStatus.SUCCESSFULLY_FINALIZED ||
+        error(&quot;Tutorial UC did not finish successfully: $run_status&quot;)
+    FlowgatesScreening.write_producer_receipt(sim; problem = &quot;UC&quot;)
+    return PSI.get_decision_problem_results(
+        PSI.SimulationResults(directory, &quot;tutorial&quot;, 1),
+        &quot;UC&quot;,
+    )
+end</code></pre><h2 id="Discover-actual-areas-and-zones"><a class="docs-heading-anchor" href="#Discover-actual-areas-and-zones">Discover actual areas and zones</a><a id="Discover-actual-areas-and-zones-1"></a><a class="docs-heading-anchor-permalink" href="#Discover-actual-areas-and-zones" title="Permalink"></a></h2><p>List the exact topology names PowerSystems loaded and inspect assignments on its physical buses. Use sorted names for reproducibility; substitute your own exact names from these lists when studying a different region. The study below uses populated RTS-GMLC areas and load zones, not names inferred from component IDs. A possible candidate needs one terminal satisfying every geographical condition, while the voltage floor must pass at both terminals.</p><pre><code class="language-julia hljs">function study_names(sys::PSY.System)
+    areas = sort!(PSY.get_name.(collect(PSY.get_components(PSY.Area, sys))))
+    zones = sort!(PSY.get_name.(collect(PSY.get_components(PSY.LoadZone, sys))))
+    length(areas) &gt;= 3 &amp;&amp; length(zones) &gt;= 2 ||
+        error(&quot;The RTS-GMLC examples need at least three areas and two load zones&quot;)
+    buses = sort!(collect(PSY.get_components(PSY.ACBus, sys)); by = PSY.get_number)
+    name(topology::Union{Nothing, PSY.AggregationTopology}) =
+        isnothing(topology) ? missing : PSY.get_name(topology)
+    @show [
+        (PSY.get_number(b), name(PSY.get_area(b)), name(PSY.get_load_zone(b)))
+        for b in first(buses, 5)
+    ]
+    @show areas zones
+    return (; area_a = areas[1], area_b = areas[2], area_c = areas[3],
+        zone_a = zones[1], zone_b = zones[2])
+end</code></pre><p><code>get_branches</code> contains all physical circuits, including excluded ones. Eligibility is indicated by an unset reason for the corresponding role. Use physical UUIDs for comparisons and <code>id</code> for readable component labels.</p><pre><code class="language-julia hljs">function eligible_ids(screen::ScreeningResult, reason::Symbol)
+    branches = get_branches(screen)
+    return Set(branches.uuid[isnothing.(branches[!, reason])])
+end
+
+function show_scope(screen::ScreeningResult)
+    coverage = get_coverage(screen)
+    @show length(eligible_ids(screen, :outage_reason))
+    @show length(eligible_ids(screen, :monitor_reason))
+    @show get_evaluated_pair_count(coverage) get_selected_pair_count(coverage)
+    display(first(get_exclusions(screen), 5))
+    return
+end</code></pre><h2 id="1.-Screen-a-single-area"><a class="docs-heading-anchor" href="#1.-Screen-a-single-area">1. Screen a single area</a><a id="1.-Screen-a-single-area-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Screen-a-single-area" title="Permalink"></a></h2><p><strong>Which outages and monitors at 115 kV and above touch my target area?</strong></p><p><img src="../../assets/generated_geography_single_area.svg" alt="Six-bus ring: one internal line, outgoing and incoming ties, and three outside lines"/></p><p><strong>Figure 1.</strong> Area A contains buses 1–2, B contains 3–4, and C contains 5–6. Both roles admit <strong>1–2, 2–3, and 5–1</strong>. Arrows show stored terminal orientation, not the direction of MW. All six lines remain in the electrical model.</p><p>Pass the filter twice to constrain both roles. The inventory identifies internal lines, ties (only one in-area terminal), and outside-only lines. A circuit touching the area can still fail another eligibility check.</p><pre><code class="language-julia hljs">function single_area(
+    sys::PSY.System,
+    uc::PSI.SimulationProblemResults;
+    area_a::AbstractString,
+)
+    region = CircuitFilter(; areas = [area_a], min_kv = 115)
+    screen = screen_flowgates(sys, uc; outages = region, monitors = region)
+    branches = get_branches(screen)
+    from = isequal.(branches.from_area, area_a)
+    to = isequal.(branches.to_area, area_a)
+    println(&quot;Physical circuits internal to $area_a: &quot;, count(from .&amp; to))
+    println(&quot;Physical ties touching $area_a: &quot;, count(xor.(from, to)))
+    println(&quot;Physical circuits outside $area_a: &quot;, count(.!from .&amp; .!to))
+    display(first(branches[from .&amp; to, [:id, :from, :to, :from_area, :to_area]], 3))
+    display(first(branches[xor.(from, to), [:id, :from_area, :to_area, :outage_reason]], 3))
+    display(first(branches[.!from .&amp; .!to, [:id, :from_area, :to_area, :outage_reason]], 3))
+    show_scope(screen)
+    return
+end</code></pre><h2 id="2.-Screen-multiple-areas"><a class="docs-heading-anchor" href="#2.-Screen-multiple-areas">2. Screen multiple areas</a><a id="2.-Screen-multiple-areas-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Screen-multiple-areas" title="Permalink"></a></h2><p><strong>What enters the study when I add a neighboring area?</strong></p><p><img src="../../assets/generated_geography_multiple_areas.svg" alt="Six-bus ring: A and B selected, five eligible lines and one outside line"/></p><p><strong>Figure 2.</strong> With A (1–2) and B (3–4) selected, both roles admit <strong>1–2, 2–3, 3–4, 4–6, and 5–1</strong>. Only 5–6 is outside. The 2–3 tie is counted once, and outages touching A can pair with monitors touching B. Ignoring other exclusions, the figure grows from six to twenty ordered pairs; RTS-GMLC counts are obtained below, not assumed from the figure.</p><pre><code class="language-julia hljs">function multiple_areas(sys::PSY.System, uc::PSI.SimulationProblemResults;
+    area_a::AbstractString, area_b::AbstractString)
+    narrow = CircuitFilter(; areas = [area_a], min_kv = 115)
+    wide = CircuitFilter(narrow; areas = [area_a, area_b])
+    before = screen_flowgates(sys, uc; outages = narrow, monitors = narrow)
+    after = screen_flowgates(sys, uc; outages = wide, monitors = wide)
+    for role in (:outage_reason, :monitor_reason)
+        previous = eligible_ids(before, role)
+        expanded = eligible_ids(after, role)
+        added = sort!(collect(setdiff(expanded, previous)))
+        println(&quot;New circuits for $role: &quot;, length(added))
+        println(&quot;Example physical UUIDs: &quot;, first(added, 5))
+    end
+    @show get_evaluated_pair_count(get_coverage(before))
+    show_scope(after)
+    return
+end</code></pre><h2 id="3.-Use-different-scopes-for-outages-and-monitors"><a class="docs-heading-anchor" href="#3.-Use-different-scopes-for-outages-and-monitors">3. Use different scopes for outages and monitors</a><a id="3.-Use-different-scopes-for-outages-and-monitors-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Use-different-scopes-for-outages-and-monitors" title="Permalink"></a></h2><p><strong>Which high-voltage contingencies across my target and neighboring areas should I check for loading on facilities serving the target area?</strong></p><p><img src="../../assets/generated_geography_roles.svg" alt="Six-bus ring: all six circuits may trip; only the three touching A may be monitored"/></p><p><strong>Figure 3.</strong> At 230 kV throughout, the outage scope includes all six lines; the monitor scope at A (1–2) admits only <strong>1–2, 2–3, and 5–1</strong>. Tripping 3–4 while monitoring 2–3 is eligible; reversing the roles is not. The 15 ordered, non-self pairs are not 15 predicted overloads.</p><p>Keep outages broader than monitors. Omitting <code>outages</code> would broaden the study further to all otherwise eligible contingencies. The selected table is above the caution fraction; <code>n1_violations</code> counts hours exceeding the emergency limit, so a selected pair need not have a violation.</p><pre><code class="language-julia hljs">function independent_roles(sys::PSY.System, uc::PSI.SimulationProblemResults;
+    area_a::AbstractString, area_b::AbstractString, area_c::AbstractString)
+    outages = CircuitFilter(; areas = [area_a, area_b, area_c], min_kv = 230)
+    monitors = CircuitFilter(; areas = [area_a], min_kv = 115)
+    screen = screen_flowgates(sys, uc; outages, monitors)
+    settings = get_settings(screen)
+    @show settings.outages.areas settings.outages.min_kv
+    @show settings.monitors.areas settings.monitors.min_kv
+    show_scope(screen)
+    pairs = get_selected_pairs(screen)
+    if isempty(pairs)
+        @info &quot;No pairs met the original caution threshold; illustrating a separate 50% study&quot;
+        screen = screen_flowgates(sys, uc; outages, monitors, caution_fraction = 0.5)
+        pairs = get_selected_pairs(screen)
+    end
+    if isempty(pairs)
+        @info &quot;No selected pair in this dispatch and scope, even at the illustrative threshold&quot;
+        return
+    end
+    pair = first(pairs)
+    branches = get_branches(screen)
+    display(
+        branches[in.(branches.uuid, Ref((pair.outage_uuid, pair.monitor_uuid))),
+            [:uuid, :id, :from_area, :to_area]],
+    )
+    @show pair.critical_time pair.post_mw pair.loading pair.n1_violations
+    return
+end</code></pre><p><code>post_mw</code> is signed in the monitor&#39;s physical from-to direction. <code>loading</code> is its magnitude divided by the emergency MW limit at the critical hour.</p><h2 id="4.-Screen-by-load-zone"><a class="docs-heading-anchor" href="#4.-Screen-by-load-zone">4. Screen by load zone</a><a id="4.-Screen-by-load-zone-1"></a><a class="docs-heading-anchor-permalink" href="#4.-Screen-by-load-zone" title="Permalink"></a></h2><p><strong>Which circuits touch my selected load zones, and what changes if I also require that the qualifying terminal be in my target area?</strong></p><p><img src="../../assets/generated_geography_load_zones.svg" alt="Six-bus ring: zones X and Y selected; only 2–3 is outside"/></p><p><strong>Figure 4.</strong> Bus labels are number / area / zone. X and Y admit everything except 2–3. Combining A and X leaves only bus 1, admitting <strong>1–2 and 5–1</strong>. Combining B and X admits nothing: 4–6 has B at one end and X at the other, which does not satisfy both requirements at one end.</p><pre><code class="language-julia hljs">function load_zone_scope(sys::PSY.System, uc::PSI.SimulationProblemResults;
+    area_a::AbstractString, zone_a::AbstractString, zone_b::AbstractString)
+    region = CircuitFilter(; load_zones = [zone_a, zone_b])
+    screen = screen_flowgates(sys, uc; outages = region, monitors = region)
+    show_scope(screen)
+    branches = get_branches(screen)
+    zones = get_load_zones(region)
+    touches(zone::Union{Missing, String}) = !ismissing(zone) &amp;&amp; zone in zones
+    boundary = xor.(touches.(branches.from_load_zone), touches.(branches.to_load_zone))
+    println(&quot;Eligible monitors at the zone boundary: &quot;,
+        count(boundary .&amp; isnothing.(branches.monitor_reason)))
+    display(
+        first(
+            branches[boundary, [:id, :from_load_zone, :to_load_zone, :monitor_reason]],
+            5,
+        ),
+    )
+    excluded = get_exclusions(screen)
+    display(first(excluded[excluded.reason .== :missing_geographic_assignment, :], 5))
+
+    intersection = CircuitFilter(region; areas = [area_a], load_zones = [zone_a])
+    combined = screen_flowgates(sys, uc; outages = intersection, monitors = intersection)
+    combined_branches = get_branches(combined)
+    display(
+        first(
+            combined_branches[isnothing.(combined_branches.monitor_reason),
+                [:id, :from_area, :from_load_zone, :to_area, :to_load_zone]], 5),
+    )
+    show_scope(combined)
+    return
+end</code></pre><p>An empty missing-assignment table means none were flagged at that precedence. <code>outside_geographic_scope</code> is a definite nonmatch, whereas <code>missing_geographic_assignment</code> means missing data could change eligibility. An unevaluated circuit is not evidence of safe loading or served load.</p><h2 id="5.-Combine-a-native-selector-with-geography"><a class="docs-heading-anchor" href="#5.-Combine-a-native-selector-with-geography">5. Combine a native selector with geography</a><a id="5.-Combine-a-native-selector-with-geography-1"></a><a class="docs-heading-anchor-permalink" href="#5.-Combine-a-native-selector-with-geography" title="Permalink"></a></h2><p><strong>How do I restrict both roles to <code>PSY.Line</code> while allowing lower-voltage monitors than outages?</strong></p><p><img src="../../assets/generated_geography_native_selector.svg" alt="Six-bus ring: selector, voltage, and geography eliminate different circuits"/></p><p><strong>Figure 5.</strong> A and B are selected; buses 1–4 are 230 kV, 5–6 are 115 kV. Only 3–4 is a <code>MonitoredLine</code>. Outages admit <strong>1–2 and 2–3</strong>; monitors also admit <strong>4–6 and 5–1</strong>. The selector rejects 3–4 and 5–6 is outside the region (it can report the earlier voltage exclusion for the outage role).</p><pre><code class="language-julia hljs">function native_selector_scope(sys::PSY.System, uc::PSI.SimulationProblemResults;
+    area_a::AbstractString, area_b::AbstractString)
+    selector = PSY.make_selector(PSY.Line)
+    outages = CircuitFilter(; selector, areas = [area_a, area_b], min_kv = 230)
+    monitors = CircuitFilter(outages; min_kv = 115)
+    println(&quot;Replacement keeps the original selector: &quot;,
+        get_selector(outages) === get_selector(monitors))
+    println(&quot;Outage areas: &quot;, get_areas(outages), &quot;; monitor areas: &quot;, get_areas(monitors))
+    println(&quot;Monitor load zones (empty means unrestricted): &quot;, get_load_zones(monitors))
+    println(&quot;Original outage floor: &quot;, get_min_kv(outages), &quot; kV; monitor floor: &quot;,
+        get_min_kv(monitors), &quot; kV&quot;)
+    screen = screen_flowgates(sys, uc; outages, monitors)
+    settings = get_settings(screen)
+    println(&quot;Native outage selector matches: &quot;, length(settings.outages.matched_uuids))
+    println(&quot;Geographical outage matches: &quot;, length(settings.outages.geographic_uuids))
+    branches = get_branches(screen)
+    println(&quot;Eligible monitor types: &quot;,
+        unique(branches.type[isnothing.(branches.monitor_reason)]))
+    exclusions = get_exclusions(screen)
+    for reason in (:not_selected_by_selector, :outside_geographic_scope, :below_min_kv)
+        display(first(exclusions[exclusions.reason .== reason, :], 3))
+    end
+    show_scope(screen)
+    return
+end</code></pre><p>The replacement leaves the original filter unchanged. Effective settings distinguish native selector matches, geographic matches, and the final eligible circuits visible in the inventory. A reason is the first failing check; a branch can fail more than one check.</p><h2 id="Main:-run-the-five-studies-with-different-Geographic-scopes-on-one-saved-dispatch"><a class="docs-heading-anchor" href="#Main:-run-the-five-studies-with-different-Geographic-scopes-on-one-saved-dispatch">Main: run the five studies with different Geographic scopes on one saved dispatch</a><a id="Main:-run-the-five-studies-with-different-Geographic-scopes-on-one-saved-dispatch-1"></a><a class="docs-heading-anchor-permalink" href="#Main:-run-the-five-studies-with-different-Geographic-scopes-on-one-saved-dispatch" title="Permalink"></a></h2><p>Build the full case and produce one verified UC decision result. Use <code>study_names(sys)</code> to find exact PowerSystems area and zone names, then pass those names as keywords to the study functions. The calls below reuse the same dispatch; they do not run UC five times.</p><pre><code class="language-julia hljs">sys = PSB.build_system(PSB.PSISystems, &quot;RTS_GMLC_DA_sys&quot;; skip_serialization = true)
+run_directory = mktempdir()
+uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
+scope_names = study_names(sys)
+area_a = scope_names.area_a
+area_b = scope_names.area_b
+area_c = scope_names.area_c
+zone_a = scope_names.zone_a
+zone_b = scope_names.zone_b
+@info &quot;1. One area&quot;
+single_area(sys, uc; area_a)
+@info &quot;2. Multiple areas&quot;
+multiple_areas(sys, uc; area_a, area_b)
+@info &quot;3. Independent role scopes&quot;
+independent_roles(sys, uc; area_a, area_b, area_c)
+@info &quot;4. Load zones and the terminal intersection&quot;
+load_zone_scope(sys, uc; area_a, zone_a, zone_b)
+@info &quot;5. Native selector plus geography&quot;
+native_selector_scope(sys, uc; area_a, area_b)</code></pre><h2 id="Check-the-result"><a class="docs-heading-anchor" href="#Check-the-result">Check the result</a><a id="Check-the-result-1"></a><a class="docs-heading-anchor-permalink" href="#Check-the-result" title="Permalink"></a></h2><p>Each study prints role eligibility and evaluated/selected pair counts. When you add an area in study 2, the added UUIDs identify physical circuits admitted to each role. In study 5, look for <code>Replacement keeps the original selector: true</code> and compare the outage and monitor voltage floors. The schematic counts above illustrate the rules; they are not RTS-GMLC outputs. If no pairs were evaluated, inspect the role exclusions and exact names before broadening the scope.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../generated_configure_screening/">« Configure screening</a><a class="docs-footer-nextpage" href="../generated_inspect_screening_results/">Inspect results »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 25 December 2026 17:34">Friday 25 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
