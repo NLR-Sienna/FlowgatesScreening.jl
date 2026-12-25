@@ -1,6 +1,7 @@
 # ## Set up a local Julia environment
 #
-# Use Julia 1.10 or newer. From a checkout use the pinned `docs` environment:
+# Use Julia 1.10 or newer. From a checkout use the `docs` environment,
+# which constrains compatible dependency versions:
 #
 # ```sh
 # julia --project=docs -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
@@ -33,11 +34,12 @@
 # using its actual filename. The first run may download public RTS-GMLC data;
 # UC outputs for these examples live in temporary directories.
 #
-# ## Load the case and define the N-0 study
+# ## Shared setup: imports, template, and solver
 #
 # PowerSystemCaseBuilder loads `RTS_GMLC_DA_sys`, the public day-ahead RTS-GMLC
 # benchmark with transmission, device, and hourly forecast data. The system
-# is the full electrical case, not a regional subset.
+# is the full electrical case, not a regional subset. The functions in this
+# section prepare inputs; the **Main** section below shows what to run.
 using Dates
 using FlowgatesScreening
 import HiGHS
@@ -46,10 +48,6 @@ import PowerSimulations as PSI
 import PowerSystemCaseBuilder as PSB
 import PowerSystems as PSY
 import StorageSystemsSimulations as SSS
-
-function tutorial_case()
-    return PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
-end
 
 # A PSI `ProblemTemplate` specifies how to model the study: a PTDF network,
 # device commitment or dispatch, static transmission limits, and reserve
@@ -116,13 +114,4 @@ function tutorial_saved_run(
         PSI.SimulationResults(directory, "tutorial", 1),
         "UC",
     )
-end
-
-# Run one 24-hour window and clean up its data store after the study.
-function _with_tutorial_saved_run(f::Function)
-    return mktempdir() do directory::String
-        sys = tutorial_case()
-        uc = tutorial_saved_run(sys, directory; horizon = Hour(24))
-        f(sys, uc, directory)
-    end
 end

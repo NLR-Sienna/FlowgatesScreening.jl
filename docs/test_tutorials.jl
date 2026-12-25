@@ -32,28 +32,32 @@ function run_ci_tutorials(files::Tuple{Vararg{String}})
 end
 
 function run_shared_ci_tutorials()
-    return _with_tutorial_saved_run() do sys::PSY.System,
-    uc::PSI.SimulationProblemResults, directory::String
+    uses_compatible_run = """
+        sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
+        run_directory = mktempdir()
+        uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
+        """
+    return mktempdir() do directory
+        sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
+        uc = tutorial_saved_run(sys, directory; horizon = Hour(24))
         execution = PSI.get_execution_path(uc)
         for file in SHARED_TUTORIALS
             @info "Running tutorial against a read-only shared UC execution" file
             scope = Module(gensym(:Tutorial))
             source = joinpath(TUTORIAL_DIR, file)
-            run_shared =
-                (f::Function) -> f(deepcopy(sys),
-                    PSI.get_decision_problem_results(
-                        PSI.SimulationResults(execution),
-                        "UC",
-                    ),
-                    directory)
-            Core.eval(scope, :(const with_shared_run = $run_shared))
+            inputs = (;
+                sys = deepcopy(sys),
+                uc = PSI.get_decision_problem_results(PSI.SimulationResults(execution), "UC"),
+            )
+            Core.eval(scope, :(const shared_inputs = $inputs))
             Core.eval(scope, :(include(path::AbstractString) = Base.include($scope, path)))
-            text = read(source, String)
-            uses_compatible_run = "_with_tutorial_saved_run() do"
-            occursin(uses_compatible_run, text) ||
+            text = replace(read(source, String), "\r\n" => "\n")
+            count(uses_compatible_run, text) == 1 ||
                 error("Confirm the UC study compatibility before sharing $file")
             Base.include_string(
-                scope, replace(text, uses_compatible_run => "with_shared_run() do"), source,
+                scope,
+                replace(text, uses_compatible_run => "sys = shared_inputs.sys\n\nuc = shared_inputs.uc\n"),
+                source,
             )
         end
     end

@@ -7,6 +7,8 @@
 # candidate pairs; it does not certify their reliability.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
+# ## Main: construct the role filters and screen
+#
 # The selector identifies `PSY.Line` components by type. The role floor
 # must pass at both terminals. A replacement filter keeps the selector but
 # changes only the voltage floor, without modifying the original.
@@ -26,16 +28,32 @@ println("Outage floor: ", get_min_kv(outages), " kV")
 println("Monitor floor: ", get_min_kv(monitors), " kV")
 println("MW validation tolerance: ", get_mw_tolerance(tolerances), " MW")
 
-_with_tutorial_saved_run() do sys::PSY.System, uc::PSI.SimulationProblemResults, _::String
-    screen = screen_flowgates(sys, uc; method, outages, monitors, tolerances)
-    effective = get_settings(screen)
-    println("Caution fraction: ", effective.caution_fraction)
-    println("Native outage selector matches: ", length(effective.outages.matched_uuids))
-    println("Native monitor selector matches: ", length(effective.monitors.matched_uuids))
-    println("Evaluated pairs: ", get_evaluated_pair_count(get_coverage(screen)))
-    display(first(get_exclusions(screen), 5))
-end
+# Create the full case and its matching saved UC result in a temporary
+# directory that Julia cleans up at exit. Pass
+# the filters and tolerances as keywords and read them back from the returned
+# `ScreeningResult` with `get_settings`.
+sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
+run_directory = mktempdir()
+uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
+screen = screen_flowgates(sys, uc; method, outages, monitors, tolerances)
+effective = get_settings(screen)
+println("Caution fraction: ", effective.caution_fraction)
+println("Native outage selector matches: ", length(effective.outages.matched_uuids))
+println("Native monitor selector matches: ", length(effective.monitors.matched_uuids))
+println("Evaluated pairs: ", get_evaluated_pair_count(get_coverage(screen)))
+display(first(get_exclusions(screen), 5))
 
+# ## Check the result
+#
+# The settings shown by this example are:
+#
+# ```text
+# Outage floor: 115.0 kV
+# Monitor floor: 69.0 kV
+# MW validation tolerance: 0.002 MW
+# Caution fraction: 0.9
+# ```
+#
 # Matching native UUIDs do not imply equal role eligibility: voltage,
 # rating, and electrical checks still apply. Read `get_exclusions` if one
 # role contributes no circuits; an excluded circuit was not evaluated.

@@ -10,24 +10,35 @@ documentation in detail:
 
 Pull requests are always welcome to fix bugs or add additional modeling capabilities.
 
-Run core tests with `julia --project -e 'using Pkg; Pkg.test()'`. The core
-runner loads `test/unit/` for contracts and failures and `test/numerical/`
-for analytical comparisons. Neither group needs PSI, PSB, or an optimizer.
+## Tests
 
-The RTS integration environment is separate from the core package; initialize it
-with `julia --project=test/integration -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'`.
-Run `julia --project=test/integration test/integration/runtests.jl` for the
-short baseline, screening, validation, native export, and physical regression
-checks. Add `--full` to check two input paths on the same rolling dispatch
-and solve a downstream native SCUC model. The RTS runner loads
-`test/regression/`; core tests never load it. Archive comparisons remain a
-test-only benchmark, not an archive replay or integrity test suite.
+Both suites use the dependencies in `test/Project.toml`. From the repository
+root, run core tests with `julia --project -e 'using Pkg; Pkg.test()'`.
+This installs the shared test dependencies but runs only the unit and
+analytical numerical tests, without loading PowerSimulations or running an
+optimizer.
+
+To run the short RTS baseline, screening, validation, export, and regression
+checks, activate the test project directly. Use the same Julia version for
+environment setup and the test run:
+
+```sh
+julia --project=test -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
+julia --project=test test/integration/runtests.jl
+```
+
+Add `--full` after the script path to compare two input paths on the same
+rolling dispatch and solve a downstream security-constrained unit commitment
+(SCUC) model. Archive comparisons remain a test-only benchmark, not an archive
+replay or integrity test suite.
 
 The Ubuntu RTS job on pushes to `main` publishes an
 `rts-extension-coverage` artifact with line coverage for `PowerSimulationsExt`.
 When `CODECOV_TOKEN` is configured, it also uploads the same report to Codecov
 under the `rts-extension` flag, separate from `unittests`. Pull request runs
 and scheduled benchmarks do not generate extension coverage.
+
+## Documentation
 
 The documentation build needs Node.js and the pinned Mermaid CLI. It does
 not require Mermaid in the core package's Julia environment.
@@ -50,8 +61,8 @@ tutorial job alongside the build.
 Locally, or with `--standalone` in CI, the runner tests each
 generated Julia download in a clean process and executes each generated
 notebook's code cells in order in a fresh module. Both downloads inline the
-canonical setup. The export tutorial keeps a 48-hour lookahead and screens
-only the 24-hour implemented interval.
+canonical setup. The export tutorial screens one 24-hour implemented interval
+from a saved baseline with a 24-hour lookahead.
 
 To measure RTS geographical resolution and screening on one unchanged dispatch,
 add `--benchmark-geography` to the RTS integration command. It reports warm

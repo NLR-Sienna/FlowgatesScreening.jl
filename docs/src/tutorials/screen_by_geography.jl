@@ -250,25 +250,38 @@ end
 # eligible circuits visible in the inventory. A reason is the first failing
 # check; a branch can fail more than one check.
 #
-# ## Run the five studies
+# ## Main: run the five studies with different Geographic scopes on one saved dispatch
 #
-# Build the case, template and solver defined above. The helper returns the
-# verified UC decision result to each independent example and removes the
-# temporary execution afterwards. No external dispatch or earlier tutorial is
-# required. If a scope evaluates zero pairs, inspect exclusions and the exact
-# names before deciding whether to broaden that role.
-_with_tutorial_saved_run() do sys::PSY.System, uc_results::PSI.SimulationProblemResults,
-_::String
-    names = study_names(sys)
-    area_a, area_b, area_c, zone_a, zone_b = names
-    @info "1. One area"
-    single_area(sys, uc_results; area_a)
-    @info "2. Multiple areas"
-    multiple_areas(sys, uc_results; area_a, area_b)
-    @info "3. Independent role scopes"
-    independent_roles(sys, uc_results; area_a, area_b, area_c)
-    @info "4. Load zones and the terminal intersection"
-    load_zone_scope(sys, uc_results; area_a, zone_a, zone_b)
-    @info "5. Native selector plus geography"
-    native_selector_scope(sys, uc_results; area_a, area_b)
-end
+# Build the full case and produce one verified UC decision result. Use
+# `study_names(sys)` to find exact PowerSystems area and zone names, then
+# pass those names as keywords to the study functions. The calls below
+# reuse the same dispatch; they do not run UC five times.
+sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
+run_directory = mktempdir()
+uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
+scope_names = study_names(sys)
+area_a = scope_names.area_a
+area_b = scope_names.area_b
+area_c = scope_names.area_c
+zone_a = scope_names.zone_a
+zone_b = scope_names.zone_b
+@info "1. One area"
+single_area(sys, uc; area_a)
+@info "2. Multiple areas"
+multiple_areas(sys, uc; area_a, area_b)
+@info "3. Independent role scopes"
+independent_roles(sys, uc; area_a, area_b, area_c)
+@info "4. Load zones and the terminal intersection"
+load_zone_scope(sys, uc; area_a, zone_a, zone_b)
+@info "5. Native selector plus geography"
+native_selector_scope(sys, uc; area_a, area_b)
+
+# ## Check the result
+#
+# Each study prints role eligibility and evaluated/selected pair counts.
+# When you add an area in study 2, the added UUIDs identify physical
+# circuits admitted to each role. In study 5, look for
+# `Replacement keeps the original selector: true` and compare the outage
+# and monitor voltage floors. The schematic counts above illustrate the
+# rules; they are not RTS-GMLC outputs. If no pairs were evaluated, inspect
+# the role exclusions and exact names before broadening the scope.

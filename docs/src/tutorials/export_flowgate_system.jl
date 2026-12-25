@@ -14,34 +14,6 @@
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 import InfrastructureSystems as IS
 
-# ## Screen, validate, and export
-#
-# The saved UC result holds signed N-0 flows for the implemented intervals.
-# Screening selects ordered physical outage/monitor pairs for this dispatch.
-# Validation checks the evidence and returns a report, not an annotated
-# system. Inspect its status before requesting a `ValidatedSelection`.
-#
-# Export creates a separate PowerSystems system; it does not open the
-# outaged lines or attach attributes to the input system. It verifies a native
-# reload before publishing. The destination must not exist, and its parent
-# must already exist.
-function export_screened_system(sys::PSY.System, uc::PSI.SimulationProblemResults)
-    screen = screen_flowgates(sys, uc)
-    report = validate_flowgates(sys, screen)
-    status = get_status(report)
-    println("Validation status: ", status)
-    if status != :passed
-        display(get_dc_checks(report))
-        display(get_modf_checks(report))
-        error(
-            "Cannot export: validation status is $status; inspect the screening and validation evidence",
-        )
-    end
-    selection = validated_selection(report)
-    root = mktempdir(pwd(); prefix = "flowgate-export-", cleanup = false)
-    return export_flowgates(sys, selection; directory = joinpath(root, "bundle"))
-end
-
 # ## Reload the JSON and check its associations
 #
 # Open `system.json` with `PSY.System`. Ship the whole bundle: the JSON can
@@ -88,52 +60,89 @@ function run_exported_scuc(sys::PSY.System, bundle::FlowgateBundle)
         string(IS.get_uuid(branch)) => branch
         for branch in PSY.get_components(PSY.ACTransmission, sys)
     )
-    return mktempdir() do directory::String
-        build_status = PSI.build!(model; output_dir = directory)
-        build_status == PSI.ModelBuildStatus.BUILT ||
-            error("Could not build the tutorial SCUC: $build_status")
-        container = PSI.get_optimization_container(model)
-        hours = PSI.get_time_steps(container)
-        println("Modeled hours: ", length(hours))
-        owner_types = unique(typeof(branches[row.outage_uuid]) for row in eachrow(manifest))
-        for branch_type in owner_types
-            expected = Set(
-                (row.attribute_uuid, PSY.get_name(branches[row.monitor_uuid]), hour)
-                for row in eachrow(manifest)
-                if typeof(branches[row.outage_uuid]) === branch_type for hour in hours
-            )
-            for direction in ("ub", "lb")
-                key = PSI.ConstraintKey(PSI.PostContingencyFlowRateConstraint,
-                    branch_type, direction)
-                limits = PSI.get_constraint(container, key)
-                matches =
-                    length(limits) == length(expected) &&
-                    all(haskey(limits, index) for index in expected)
-                println("$branch_type $direction limits: ", length(limits),
-                    " (match the expected outage/monitor/hour keys: $matches)")
-            end
+    directory = mktempdir()
+    build_status = PSI.build!(model; output_dir = directory)
+    build_status == PSI.ModelBuildStatus.BUILT ||
+        error("Could not build the tutorial SCUC: $build_status")
+    container = PSI.get_optimization_container(model)
+    hours = PSI.get_time_steps(container)
+    println("Modeled hours: ", length(hours))
+    owner_types = unique(typeof(branches[row.outage_uuid]) for row in eachrow(manifest))
+    for branch_type in owner_types
+        expected = Set(
+            (row.attribute_uuid, PSY.get_name(branches[row.monitor_uuid]), hour)
+            for row in eachrow(manifest)
+            if typeof(branches[row.outage_uuid]) === branch_type for hour in hours
+        )
+        for direction in ("ub", "lb")
+            key = PSI.ConstraintKey(PSI.PostContingencyFlowRateConstraint,
+                branch_type, direction)
+            limits = PSI.get_constraint(container, key)
+            matches =
+                length(limits) == length(expected) &&
+                all(haskey(limits, index) for index in expected)
+            println("$branch_type $direction limits: ", length(limits),
+                " (match the expected outage/monitor/hour keys: $matches)")
         end
-        status = PSI.solve!(model)
-        println("SCUC solve status: ", status)
-        status == PSI.RunStatus.SUCCESSFULLY_FINALIZED ||
-            error("Tutorial SCUC did not finish successfully: $status")
     end
+    status = PSI.solve!(model)
+    println("SCUC solve status: ", status)
+    status == PSI.RunStatus.SUCCESSFULLY_FINALIZED ||
+        error("Tutorial SCUC did not finish successfully: $status")
 end
 
-_with_tutorial_saved_run() do sys::PSY.System, uc::PSI.SimulationProblemResults,
-_::String
-    bundle = export_screened_system(sys, uc)
-    system_path = get_system_path(bundle)
-    println("Native system JSON: ", system_path)
-    reloaded = PSY.System(system_path)
-    println("The reloaded system retains its identity: ",
-        IS.get_uuid(reloaded) == IS.get_uuid(sys))
-    println("Outage attributes on the original system: ",
-        length(PSY.get_supplemental_attributes(PSY.FixedForcedOutage, sys)))
-    show_native_outages(reloaded, bundle)
-    run_exported_scuc(reloaded, bundle)
+# ## Main: export the passing selection and run SCUC
+#
+# Build the full `sys` and produce its saved `uc` decision result.
+# Screen those inputs, then pass the `ScreeningResult` into validation.
+# Validation returns a report, not an annotated system.
+# Export takes a `ValidatedSelection` and a new path under an existing parent.
+# It annotates and verifies a separate system without opening lines or
+# attaching attributes to `sys`.
+sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
+run_directory = mktempdir()
+uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
+screen = screen_flowgates(sys, uc)
+report = validate_flowgates(sys, screen)
+status = get_status(report)
+println("Validation status: ", status)
+if status != :passed
+    display(get_dc_checks(report))
+    display(get_modf_checks(report))
+    error(
+        "Cannot export: validation status is $status; inspect the screening and validation evidence",
+    )
 end
+selection = validated_selection(report)
+root = mktempdir(pwd(); prefix = "flowgate-export-", cleanup = false)
+bundle = export_flowgates(sys, selection; directory = joinpath(root, "bundle"))
+system_path = get_system_path(bundle)
+println("Native system JSON: ", system_path)
+reloaded = PSY.System(system_path)
+println("The reloaded system retains its identity: ",
+    IS.get_uuid(reloaded) == IS.get_uuid(sys))
+println("Outage attributes on the original system: ",
+    length(PSY.get_supplemental_attributes(PSY.FixedForcedOutage, sys)))
+show_native_outages(reloaded, bundle)
+run_exported_scuc(reloaded, bundle)
 
+# ## Check the result
+#
+# `bundle` is a `FlowgateBundle`. Its system path points to the published
+# JSON and its manifest lists the verified outage/monitor pairs. Check
+# these lines before reusing the bundle:
+#
+# ```text
+# Validation status: passed
+# The reloaded system retains its identity: true
+# Outage attributes on the original system: 0
+# Reloaded associations match the manifest: true
+# Modeled hours: 24
+# ```
+#
+# Both constraint directions should report matching outage/monitor/hour
+# keys, and `SCUC solve status` should be `SUCCESSFULLY_FINALIZED`.
+#
 # ## Interpret and reuse the bundle
 #
 # For SCED, load the same bundle into your dispatch study and configure a

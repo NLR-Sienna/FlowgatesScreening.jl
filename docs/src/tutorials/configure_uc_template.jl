@@ -7,6 +7,8 @@
 # rank pairs; it is not an AC security assessment.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
+# ## Main: prepare hourly inputs and run the template
+#
 # Use the RTS variant with hourly profiles but no forecast windows. Read a
 # load profile's initial timestamp and request a 24-hour window and run.
 # Preflight checks every series the chosen template actually consumes. A
@@ -44,6 +46,18 @@ println("Requested horizon: ", get_provenance(screen).metadata["horizon_hours"],
 println("Realized hours: ", get_realized_hours(coverage))
 println("Selected flowgate pairs: ", get_selected_pair_count(coverage))
 
+# ## Check the result
+#
+# This example requests a one-day lookahead and implements the whole day:
+#
+# ```text
+# Requested horizon: 24 hours
+# Realized hours: 24
+# ```
+#
+# `screen` is a `ScreeningResult`; the selected-pair count reports how many
+# candidates passed the screening threshold, not how many were validated.
+#
 # If preflight names a missing formulation, choose an appropriate model for
 # that component before retrying. If it names a missing timestamp, check
 # hourly resolution and coverage through the end of the final horizon.
