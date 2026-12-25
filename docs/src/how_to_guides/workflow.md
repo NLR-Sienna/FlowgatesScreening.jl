@@ -43,22 +43,22 @@ caller must still request it. A passing report does not write files by itself.
 In the calls below, `sys` is the full `PowerSystems.System`, and `PSI` is
 short for PowerSimulations.
 
-- **Read saved dispatch.** Open the execution with
-  `PSI.SimulationResults(execution_path)` and call
-  `PSI.get_decision_problem_results(results, problem_name)` to obtain a
-  `PSI.SimulationProblemResults`. Pass it to `screen_flowgates(sys, uc; screening...)`
-  as `uc`. The producer previously called
-  `FlowgatesScreening.write_producer_receipt(sim; problem = problem_name)`,
-  which returns the receipt path as a `String`. Screening finds and verifies
-  that receipt beside the execution; it is not a separate argument.
-- **Run baseline.** Call
-  `screen_flowgates(sys; template, initial_time, duration, optimizer, horizon = Hour(48), interval = Hour(24), screening...)`.
-  Supply a `PSI.ProblemTemplate`, a `DateTime` start, a total implemented
-  `Hour` duration, and a solver. Screening builds a PSI simulation from
-  private copies of the system and template, then calls `PSI.build!(simulation)`
-  and `PSI.execute!(simulation)`. It checks their build and run statuses
-  before opening the `UC` decision result. The caller receives a screening
-  result, not the simulation or its temporary output directory.
+  - **Read saved dispatch.** Open the execution with
+    `PSI.SimulationResults(execution_path)` and call
+    `PSI.get_decision_problem_results(results, problem_name)` to obtain a
+    `PSI.SimulationProblemResults`. Pass it to `screen_flowgates(sys, uc; screening...)`
+    as `uc`. The producer previously called
+    `FlowgatesScreening.write_producer_receipt(sim; problem = problem_name)`,
+    which returns the receipt path as a `String`. Screening finds and verifies
+    that receipt beside the execution; it is not a separate argument.
+  - **Run baseline.** Call
+    `screen_flowgates(sys; template, initial_time, duration, optimizer, horizon = Hour(48), interval = Hour(24), screening...)`.
+    Supply a `PSI.ProblemTemplate`, a `DateTime` start, a total implemented
+    `Hour` duration, and a solver. Screening builds a PSI simulation from
+    private copies of the system and template, then calls `PSI.build!(simulation)`
+    and `PSI.execute!(simulation)`. It checks their build and run statuses
+    before opening the `UC` decision result. The caller receives a screening
+    result, not the simulation or its temporary output directory.
 
 Both paths read implemented hours through
 `PSI.read_realized_expressions(uc, keys; table_format = PSI.TableFormat.WIDE)`,
@@ -121,14 +121,14 @@ Start with [`get_coverage`](@ref) for scope and [`get_status`](@ref) for
 validation. See the [public reference](../reference/public.md) for input
 requirements and result fields.
 
-| Symptom | Check | Action |
-|:--------|:------|:-------|
-| Saved UC has a missing or mismatched producer receipt | Check the decision problem name, execution directory, matching system, and any receipt field named in the error. | Reopen the matching execution with its original receipt. If the receipt was never written and the finalized producer with its built model is still available, write the receipt there. Otherwise, rerun UC to produce fresh results and a receipt; screening does not do this automatically. |
-| No pairs evaluated | Check [`get_exclusions`](@ref) and the `outage_reason` and `monitor_reason` columns in [`get_branches`](@ref). Both roles need eligible circuits that can form a distinct pair. | Correct inputs or widen the intended role scope. For geography, `:outside_geographic_scope` is a definite nonmatch; `:missing_geographic_assignment` means completing an assignment could make a terminal qualify. Check exact names and both terminal assignments before widening a scope. |
-| Pairs evaluated, but none selected | Check `caution_fraction` in [`get_settings`](@ref). Only peaks strictly above it are selected. Validation returns `:empty_selection`. | If needed, rescreen with `store_all_pairs = true` and inspect [`get_pair_scores`](@ref). Do not infer that excluded circuits are safe or treat an empty selection as exportable. |
-| Validation is `:incomplete` | Check `status` and `reason` in [`get_dc_checks`](@ref), and `reason` in [`get_modf_checks`](@ref), for missing evidence such as `:missing_coefficients`. | Resolve the missing evidence and validate again. Rescreen first if an input or setting changed. |
-| Validation is `:failed` | Look for a failed DC solve, a base or post-outage flow mismatch, or `:coefficient_mismatch`. Inspect the signed MW and coefficient errors. | Diagnose the solve or mismatch before revalidating. Do not bypass the diagnostic by changing the log level or treating a failed check as missing evidence. |
-| Validation or export rejects changed geographic assignments | An assignment used by an active area or load-zone filter has changed since screening. | Rescreen and revalidate before exporting. An assignment-only change does not require rerunning UC if the electrical layout and saved execution still match. |
+| Symptom                                                     | Check                                                                                                                                                                           | Action                                                                                                                                                                                                                                                                                       |
+|:----------------------------------------------------------- |:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saved UC has a missing or mismatched producer receipt       | Check the decision problem name, execution directory, matching system, and any receipt field named in the error.                                                                | Reopen the matching execution with its original receipt. If the receipt was never written and the finalized producer with its built model is still available, write the receipt there. Otherwise, rerun UC to produce fresh results and a receipt; screening does not do this automatically. |
+| No pairs evaluated                                          | Check [`get_exclusions`](@ref) and the `outage_reason` and `monitor_reason` columns in [`get_branches`](@ref). Both roles need eligible circuits that can form a distinct pair. | Correct inputs or widen the intended role scope. For geography, `:outside_geographic_scope` is a definite nonmatch; `:missing_geographic_assignment` means completing an assignment could make a terminal qualify. Check exact names and both terminal assignments before widening a scope.  |
+| Pairs evaluated, but none selected                          | Check `caution_fraction` in [`get_settings`](@ref). Only peaks strictly above it are selected. Validation returns `:empty_selection`.                                           | If needed, rescreen with `store_all_pairs = true` and inspect [`get_pair_scores`](@ref). Do not infer that excluded circuits are safe or treat an empty selection as exportable.                                                                                                             |
+| Validation is `:incomplete`                                 | Check `status` and `reason` in [`get_dc_checks`](@ref), and `reason` in [`get_modf_checks`](@ref), for missing evidence such as `:missing_coefficients`.                        | Resolve the missing evidence and validate again. Rescreen first if an input or setting changed.                                                                                                                                                                                              |
+| Validation is `:failed`                                     | Look for a failed DC solve, a base or post-outage flow mismatch, or `:coefficient_mismatch`. Inspect the signed MW and coefficient errors.                                      | Diagnose the solve or mismatch before revalidating. Do not bypass the diagnostic by changing the log level or treating a failed check as missing evidence.                                                                                                                                   |
+| Validation or export rejects changed geographic assignments | An assignment used by an active area or load-zone filter has changed since screening.                                                                                           | Rescreen and revalidate before exporting. An assignment-only change does not require rerunning UC if the electrical layout and saved execution still match.                                                                                                                                  |
 
 Only `:passed` authorizes annotation and export. See
 [Validation evidence](../explanation/validation.md) for the scope of the checks.

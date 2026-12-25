@@ -30,9 +30,10 @@ end
     sys = build_triangle_case()
     network = FGS._build_network(sys)
     input = build_triangle_flows(network)
-    screen = FGS._screen_realized(sys, input; network, min_kv = 100, caution_fraction = 0.95,
-        outages = CircuitFilter(; allow = ["Line:direct"]),
-        monitors = CircuitFilter(; min_kv = 240))
+    screen =
+        FGS._screen_realized(sys, input; network, min_kv = 100, caution_fraction = 0.95,
+            outages = CircuitFilter(; allow = ["Line:direct"]),
+            monitors = CircuitFilter(; min_kv = 240))
     text = sprint(show, MIME"text/plain"(), screen)
     @test startswith(text, "ScreeningResult\n")
     @test occursin(r"Caution threshold\s+95\.0%", text)

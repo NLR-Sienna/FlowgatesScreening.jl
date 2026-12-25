@@ -27,7 +27,9 @@ full = screen_flowgates(sys, uc; store_all_pairs = true)
 coverage = get_coverage(full)
 display(coverage)
 table = get_selected_pairs(selected)
-display(first(table[:, [:outage_uuid, :monitor_uuid, :critical_time, :post_mw, :loading]], 5))
+display(
+    first(table[:, [:outage_uuid, :monitor_uuid, :critical_time, :post_mw, :loading]], 5),
+)
 display(first(get_exclusions(selected), 5))
 scores = get_pair_scores(full)
 println("Retained score rows: ", size(scores, 1))
