@@ -47,29 +47,34 @@ Pkg.develop(path=pwd())
 
 ## Usage
 
+Start with the [Getting started guide](https://nlr-sienna.github.io/FlowgatesScreening.jl/dev/getting_started/)
+to set up the tutorial environment and run your first screen.
+
 `FlowgatesScreening.jl` uses [PowerSystems.jl](https://github.com/Sienna-Platform/PowerSystems.jl)
 for network data and loads its [PowerSimulations.jl](https://github.com/Sienna-Platform/PowerSimulations.jl)
 extension when both packages are loaded. The extension supports two
-workflows:
+workflows, with scripts you can run from a checkout:
 
-- **Run a base-case unit commitment (UC).** The [RTS-GMLC tutorial](docs/src/tutorials/screen_rts_gmlc.jl)
+- **Run a base-case unit commitment (UC).** The [RTS-GMLC script](docs/src/tutorials/screen_rts_gmlc.jl)
   shows how to supply a PowerSimulations problem template and optimizer.
-- **Screen saved UC results.** The [saved UC tutorial](docs/src/tutorials/screen_saved_uc_results.jl)
+- **Screen saved UC results.** The [saved UC script](docs/src/tutorials/screen_saved_uc_results.jl)
   shows how to use finalized results and a producer receipt without rerunning UC.
 
-See [Getting started](docs/src/getting_started.md) for the tutorial environment
-and the [LODF explanation](docs/src/explanation/lodf.md) for the method and a
+See the [LODF explanation](https://nlr-sienna.github.io/FlowgatesScreening.jl/dev/explanation/lodf/) for the method and a
 worked three-bus example.
 
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and
 [issue #1](https://github.com/NLR-Sienna/FlowgatesScreening.jl/issues/1) for
-the v0.1 scope. Run the solver-independent tests from the repository root:
+the v0.1 scope. Run the core tests, which do not run a solver, from the
+repository root:
 
 ```sh
 julia --project -e 'using Pkg; Pkg.test()'
 ```
+
+For RTS integration tests, see the [test commands](docs/src/reference/developer_guidelines.md#tests).
 
 ## License
 
