@@ -1,7 +1,8 @@
 """
     get_branches(result::ScreeningResult) -> DataFrame
 
-Return the circuit inventory with directed mappings, MW ratings and role eligibility.
+Return a copy of the circuit inventory, including excluded circuits, with
+directed mappings, MW ratings, and role eligibility.
 Join `uuid` to `outage_uuid` or `monitor_uuid` in the score tables. The columns
 `from_area`, `to_area`, `from_load_zone` and `to_load_zone` reflect physical
 terminal direction, with `missing` for unassigned terminals.
@@ -11,8 +12,10 @@ get_branches(result::ScreeningResult) = copy(result.branches)
 """
     get_pair_scores(result::ScreeningResult) -> DataFrame
 
-Return every evaluated pair ranked by peak loading. Throw `ArgumentError` when
-the run retained selected pairs only; rerun with `store_all_pairs = true`.
+Return a copy of the [pair score table](@ref pair-score-schema), with one row
+per evaluated pair. Rows are sorted by descending peak loading, then by
+ascending outage and monitor IDs. Throw `ArgumentError` when the run retained
+selected pairs only; rerun with `store_all_pairs = true`.
 """
 function get_pair_scores(result::ScreeningResult)
     result.settings.store_all_pairs ||
@@ -27,14 +30,17 @@ end
 """
     get_selected_pairs(result::ScreeningResult) -> DataFrame
 
-Return selected pairs ranked by descending peak loading and ascending circuit IDs.
+Return a copy of the [pair score table](@ref pair-score-schema), restricted to
+selected pairs. Rows are sorted by descending peak loading, then by ascending
+outage and monitor IDs. This getter works in either retention mode.
 """
 get_selected_pairs(result::ScreeningResult) = result.scores[result.scores.selected, :]
 
 """
     get_exclusions(result::ScreeningResult) -> DataFrame
 
-Return unevaluated circuits by role with the reason for each exclusion.
+Return a copy of the circuit exclusions by role and reason. Evaluated pairs
+that fall below the selection threshold are not exclusions.
 """
 get_exclusions(result::ScreeningResult) = copy(result.exclusions)
 
@@ -86,7 +92,9 @@ get_settings(result::ScreeningResult) = _settings_view(result.settings)
 """
     get_provenance(result::ScreeningResult) -> NamedTuple
 
-Return copied source metadata, verification status, and system and run digests.
+Return the source (`:uc` for newly run UC or `:psi_results` for saved results),
+`verified_origin`, a copy of the run `metadata`, `system_digest`, and the
+screening run `digest`.
 """
 function get_provenance(result::ScreeningResult)
     input = result.input

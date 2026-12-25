@@ -5,6 +5,7 @@
 # export? Produce a local RTS-GMLC UC run, compare retention modes, and
 # inspect validation status. The experimental DC screen only evaluates
 # the outages and monitors admitted by its settings.
+#md # See the [`ScreeningResult`](@ref), [`Coverage`](@ref), and [`ValidationReport`](@ref) reference for fields and getters.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
 # ## Main: screen twice and compare the results

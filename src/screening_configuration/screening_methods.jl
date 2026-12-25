@@ -6,13 +6,17 @@ Define numerical method dispatch. The v0.1 implementation is [`LODFScreening`](@
 abstract type AbstractScreeningMethod end
 
 """
-    LODFScreening(; denominator_tolerance = 1e-6) -> LODFScreening
+    LODFScreening(; denominator_tolerance::Real = 1e-6) -> LODFScreening
 
 Configure line outage distribution factor screening. Exclude outages whose
 dimensionless denominator is at or below `denominator_tolerance`. The tolerance
 must be finite and positive; otherwise throw `DomainError`.
 
 Construct a new method to change the tolerance.
+
+# Fields
+
+ * `denominator_tolerance::Float64`: Dimensionless cutoff for the outage denominator; [`get_denominator_tolerance`](@ref).
 """
 struct LODFScreening <: AbstractScreeningMethod
     denominator_tolerance::Float64

@@ -1,9 +1,19 @@
 """
     Coverage
 
-Report realized and screened hours, evaluated and selected pairs, and counts of
-excluded circuits by role. Read the screened calendar with
-[`get_screened_timestamps`](@ref). Excluded role counts are not pair counts.
+Summarize the operating hours, evaluated pairs, and exclusions of a screening run.
+
+Obtain this value with [`get_coverage`](@ref) and read it through the getters below.
+
+# Fields
+
+ * `realized_hours::Int`: Realized operating hours before applying screening windows; [`get_realized_hours`](@ref).
+ * `screened_hours::Int`: Unique realized hours inside the screening windows; [`get_screened_hours`](@ref).
+ * `evaluated_pairs::Int`: Distinct ordered outage–monitor pairs evaluated, regardless of score retention; [`get_evaluated_pair_count`](@ref).
+ * `selected_pairs::Int`: Evaluated pairs whose peak loading strictly exceeds the caution fraction; [`get_selected_pair_count`](@ref).
+ * `excluded_outages::Int`: Circuits excluded from the outage role, not pairs; [`get_excluded_outage_count`](@ref).
+ * `excluded_monitors::Int`: Circuits excluded from the monitor role, not pairs; [`get_excluded_monitor_count`](@ref).
+ * `screened_timestamps::Vector{DateTime}`: Screened hours in the realized result calendar; [`get_screened_timestamps`](@ref) returns a copy.
 """
 struct Coverage
     realized_hours::Int
@@ -30,8 +40,24 @@ const _Sample = NamedTuple{
 """
     ScreeningResult
 
-Own the operating data and ranked evidence for a screening run. Use the
-accessors to obtain copies; modifying returned tables does not modify the run.
+Hold the operating data and ranked evidence for a screening run.
+
+Obtain a result from [`screen_flowgates`](@ref). Use the getters below instead
+of accessing fields directly; modifying returned tables does not modify the run.
+
+# Fields
+
+ * `input::I`: Internal operating data. Read source and verification metadata with [`get_provenance`](@ref).
+ * `settings::S`: Internal resolved settings. Read the public `NamedTuple` view with [`get_settings`](@ref).
+ * `branches::DataFrame`: Physical circuit inventory, ratings, and role eligibility; [`get_branches`](@ref).
+ * `scores::DataFrame`: Ranked pair summaries. Use [`get_selected_pairs(::ScreeningResult)`](@ref) for selected pairs or [`get_pair_scores`](@ref) for all evaluated pairs when retained.
+ * `exclusions::DataFrame`: Circuits excluded by role and reason; [`get_exclusions`](@ref).
+ * `coverage::Coverage`: Run counts and screened calendar; [`get_coverage`](@ref).
+ * `samples::Vector{_Sample}`: Internal pair-hour samples used by [`validate_flowgates`](@ref).
+ * `digest::String`: Internal evidence digest, available through [`get_provenance`](@ref).
+
+`I` and `S` describe the internal storage types. The getters, not the field
+layout or type parameters, are the supported interface.
 """
 struct ScreeningResult{I <: AbstractScreeningInput, S <: ScreeningSettings}
     input::I

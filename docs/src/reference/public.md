@@ -5,7 +5,11 @@
 *Figure: Methods and inputs are extensible; result coverage, selectors, and
 validation evidence are composed values, not subtypes.*
 
-## Screening inputs and options
+```@docs
+FlowgatesScreening
+```
+
+## [Configuration](@id screening-configuration)
 
 Load PowerSystems and PowerSimulations (PSI) before calling
 [`screen_flowgates`](@ref). Both workflows use the full electrical system
@@ -25,9 +29,27 @@ and an intact dispatch, not results from a security-constrained run.
 | Both | `missing_emergency_rating` | `:normal` uses the nameplate rating if Rate B is absent, not the effective normal limit of a `MonitoredLine`. Use `:exclude` to exclude that monitor instead. A supplied nonpositive or nonfinite Rate B is invalid under either policy. |
 | Both | `tolerances`, `store_all_pairs::Bool` | [`Tolerances()`](@ref Tolerances) controls the absolute MW and coefficient checks, not pair selection. `false` retains only selected scores; use `true` to retain one summary per evaluated pair, not a table of all pair-hours. |
 
-## Screening result fields
+```@docs
+AbstractScreeningMethod
+LODFScreening
+get_denominator_tolerance
+CircuitFilter
+get_selector
+get_types
+get_min_kv
+get_allowlist
+get_areas
+get_load_zones
+Tolerances
+get_mw_tolerance
+get_coefficient_tolerance
+```
 
-[`get_selected_pairs`](@ref) returns one row per selected ordered outage–monitor
+## Screening results
+
+### [Pair score schema](@id pair-score-schema)
+
+[`get_selected_pairs(::ScreeningResult)`](@ref) returns one row per selected ordered outage–monitor
 pair. [`get_pair_scores`](@ref) uses the same schema but throws `ArgumentError`
 unless `store_all_pairs = true`. Both sort by descending peak loading,
 then ascending outage and monitor IDs.
@@ -48,9 +70,46 @@ are `nothing`, not zero. [`get_exclusions`](@ref) lists unevaluated circuits by
 role, not below-threshold pairs. [`get_coverage`](@ref) counts all evaluated
 pairs even when their scores were not retained.
 
-## API entries
+```@docs
+AbstractScreeningInput
+screen_flowgates
+ScreeningResult
+get_branches
+get_pair_scores
+get_selected_pairs(::ScreeningResult)
+get_exclusions
+get_settings
+get_provenance
+Coverage
+get_coverage
+get_realized_hours
+get_screened_hours
+get_evaluated_pair_count
+get_selected_pair_count
+get_excluded_outage_count
+get_excluded_monitor_count
+get_screened_timestamps
+```
 
-```@autodocs
-Modules = [FlowgatesScreening]
-Public = true
+## Validation
+
+```@docs
+validate_flowgates
+ValidationReport
+get_status
+get_dc_checks
+get_modf_checks
+validated_selection
+ValidatedSelection
+get_selected_pairs(::ValidatedSelection)
+```
+
+## Export
+
+```@docs
+annotate_flowgates
+export_flowgates
+FlowgateBundle
+get_system_path
+get_manifest
 ```

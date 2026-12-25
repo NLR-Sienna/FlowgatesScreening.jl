@@ -1,11 +1,22 @@
 const _candidate_types = (PSY.Line, PSY.MonitoredLine)
 
 """
-    CircuitFilter(; selector = nothing, types = [PSY.Line, PSY.MonitoredLine],
-                  min_kv = 0.0, allow = String[], areas = String[],
-                  load_zones = String[]) -> CircuitFilter
-    CircuitFilter(filter::CircuitFilter; selector, types, min_kv, allow,
-                  areas, load_zones) -> CircuitFilter
+    CircuitFilter(;
+        selector::Union{Nothing, PSY.ComponentSelector} = nothing,
+        types::AbstractVector = [PSY.Line, PSY.MonitoredLine],
+        min_kv::Real = 0.0,
+        allow::AbstractVector{<:AbstractString} = String[],
+        areas::AbstractVector{<:AbstractString} = String[],
+        load_zones::AbstractVector{<:AbstractString} = String[],
+    ) -> CircuitFilter
+    CircuitFilter(filter::CircuitFilter;
+        selector::Union{Nothing, PSY.ComponentSelector} = filter.selector,
+        types::AbstractVector = filter.types,
+        min_kv::Real = filter.min_kv,
+        allow::AbstractVector{<:AbstractString} = filter.allow,
+        areas::AbstractVector{<:AbstractString} = filter.areas,
+        load_zones::AbstractVector{<:AbstractString} = filter.load_zones,
+    ) -> CircuitFilter
 
 Restrict one screening role without changing the electrical model. Intersect
 matches from a native PowerSystems `selector` with the requested circuit `types`,
@@ -30,9 +41,20 @@ Each list admits any of its names. Lists are sorted and deduplicated; blank
 names are invalid. Pass the same filter to both `outages` and `monitors`
 to apply the scope to both roles.
 
+# Fields
+
+ * `selector::S`: Native `PSY.ComponentSelector` or `nothing`; [`get_selector`](@ref) returns it as-is.
+ * `types::Vector{DataType}`: Allowed concrete circuit types; [`get_types`](@ref).
+ * `min_kv::Float64`: Role voltage floor in kV, applied to both terminals; [`get_min_kv`](@ref).
+ * `allow::Vector{String}`: Allowed physical circuit IDs (`Type:name`); [`get_allowlist`](@ref).
+ * `areas::Vector{String}`: Allowed area names; [`get_areas`](@ref).
+ * `load_zones::Vector{String}`: Allowed load-zone names; [`get_load_zones`](@ref).
+
+Use the getters to read the filter. The vector getters return copies.
+
 ## See also
 
-[`get_areas`](@ref), [`get_load_zones`](@ref), [`get_settings`](@ref).
+[`get_settings`](@ref) for the resolved criteria and effective voltage floors.
 """
 struct CircuitFilter{S <: Union{Nothing, PSY.ComponentSelector}}
     selector::S
@@ -85,7 +107,7 @@ end
 """
     get_selector(filter::CircuitFilter) -> Union{Nothing, PSY.ComponentSelector}
 
-Return the native selector, or `nothing` when unconstrained by a selector.
+Return the native selector as-is, or `nothing` when no selector constrains the role.
 """
 get_selector(filter::CircuitFilter) = filter.selector
 

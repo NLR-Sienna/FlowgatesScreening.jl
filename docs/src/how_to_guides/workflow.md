@@ -65,23 +65,16 @@ Both paths read implemented hours through
 where `keys` are the stored `PTDFBranchFlow__*` expression names. PSI returns
 tables keyed by expression name, with a `DateTime` column and branch MW
 columns. Screening aligns their signs to its network mapping. See the
-[screening options](../reference/public.md#Screening-inputs-and-options) for
+[Configuration](@ref screening-configuration) for
 the keywords represented by `screening...`.
 
 ### 2. Inspect the screening result
 
-[`screen_flowgates`](@ref) returns a `ScreeningResult`. Its fields are
-`input` (verified operating data), `settings` (resolved options), `branches`
-(circuit inventory), `scores` (retained pair summaries), `exclusions`
-(unevaluated circuits by role), `coverage`, `samples` (pair-hours for DC
-checks), and `digest` (integrity fingerprint). The inventory, scores, and
-exclusions are `DataFrame`s. Use accessors rather than editing fields:
-[`get_selected_pairs(result)`](@ref get_selected_pairs) returns the
-selected-pair table, and [`get_coverage(result)`](@ref get_coverage) returns a
-`Coverage` struct with `realized_hours`, `screened_hours`, `evaluated_pairs`,
-`selected_pairs`, `excluded_outages`, `excluded_monitors`, and
-`screened_timestamps`. See the [result fields](../reference/public.md#Screening-result-fields)
-for the score columns and units.
+[`screen_flowgates`](@ref) returns a [`ScreeningResult`](@ref). Read its data
+through the getters: [`get_selected_pairs(result)`](@ref get_selected_pairs(::ScreeningResult))
+returns the selected-pair table, and [`get_coverage(result)`](@ref get_coverage)
+returns a [`Coverage`](@ref) value for inspecting counts and screened hours.
+See the [pair score schema](@ref pair-score-schema) for columns and units.
 
 ### 3. Validate the predictions
 

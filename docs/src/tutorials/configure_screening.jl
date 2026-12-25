@@ -5,6 +5,7 @@
 # range? Use the public RTS-GMLC dispatch below to compare the role filters
 # and read back the effective settings. This experimental DC screen ranks
 # candidate pairs; it does not certify their reliability.
+#md # See the [`CircuitFilter`](@ref) and [`Tolerances`](@ref) reference for field types and getters.
 include(joinpath(@__DIR__, "_rts_setup.jl"))
 
 # ## Main: construct the role filters and screen

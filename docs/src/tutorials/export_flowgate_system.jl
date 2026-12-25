@@ -8,6 +8,7 @@
 # builds a pair of post-contingency limits for every exported pair and hour.
 # The bundle remains in a new `flowgate-export-*` directory under your current
 # working directory. The UC and SCUC scratch data are temporary.
+#md # See the [`ValidatedSelection`](@ref) and [`FlowgateBundle`](@ref) reference for fields and getters.
 #
 # From a configured checkout run
 # `julia --project=docs docs/src/tutorials/export_flowgate_system.jl`.

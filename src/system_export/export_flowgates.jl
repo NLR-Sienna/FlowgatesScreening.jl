@@ -1,8 +1,14 @@
 """
     FlowgateBundle
 
-Describe an exported, reloaded native PowerSystems bundle. Read the JSON path
-and verified manifest using [`get_system_path`](@ref) and [`get_manifest`](@ref).
+Describe a verified native PowerSystems bundle produced by [`export_flowgates`](@ref).
+
+Keep the JSON and its sidecars together when moving or sharing the bundle.
+
+# Fields
+
+ * `system_path::String`: Absolute path to the verified system JSON; [`get_system_path`](@ref).
+ * `manifest::DataFrame`: Audit table of exported outage–monitor associations; [`get_manifest`](@ref) returns a copy.
 """
 struct FlowgateBundle
     system_path::String
@@ -19,7 +25,10 @@ get_system_path(bundle::FlowgateBundle) = bundle.system_path
 """
     get_manifest(bundle::FlowgateBundle) -> DataFrame
 
-Return a copy of the verified outage-to-monitor UUID mapping and MW limits.
+Return a copy of the verified manifest, one row per exported outage–monitor pair.
+Rows are sorted by outage and monitor IDs. The manifest records physical
+circuit IDs and UUIDs, the outage supplemental attribute UUID and status,
+and the monitor's emergency limit in MW. It is not a solver input.
 """
 get_manifest(bundle::FlowgateBundle) = copy(bundle.manifest)
 
