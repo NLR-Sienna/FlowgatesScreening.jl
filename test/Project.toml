@@ -1,8 +1,34 @@
 [deps]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+FlowgatesScreening = "fa0493d0-3561-4bd0-94de-6155ea76efc8"
+HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
+HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
+HydroPowerSimulations = "fc1677e0-6ad7-4515-bf3a-bd6bf20a0b1b"
+InfrastructureSystems = "2cd47ed4-ca9b-11e9-27f2-ab636a7671f1"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+OrderedCollections = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
+PowerSimulations = "e690365d-45e2-57bb-ac84-44ba829e73c4"
+PowerSystemCaseBuilder = "f00506e0-b84f-492a-93c2-c0a9afc4364e"
 PowerSystems = "bcd98974-b02a-5e2f-9ee0-a103f5c450dd"
+StorageSystemsSimulations = "e2f1a126-19d0-4674-9252-42b2384f8e3c"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
+[sources]
+FlowgatesScreening = {path = ".."}
+
 [compat]
+HDF5 = "0.17"
+HiGHS = "1"
+HydroPowerSimulations = "~0.19.1"
+InfrastructureSystems = "~3.6.3"
+JuMP = "1"
+# PSI 0.38.5 assigns Dicts to OrderedDict fields during model construction.
+OrderedCollections = "1"
+PowerSimulations = "~0.38.5"
+PowerSystemCaseBuilder = "~2.6.1"
+PowerSystems = "~5.12.5"
+StorageSystemsSimulations = "~0.20.0"
+TOML = "1"
 julia = "1.10"
