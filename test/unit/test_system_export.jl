@@ -27,6 +27,11 @@ end
     )
     check = validate_flowgates(sys, screen)
     valid = validated_selection(check)
+    check_text = sprint(show, MIME"text/plain"(), check)
+    @test occursin(r"Status\s+:passed", check_text)
+    @test occursin(r"Selected-pair MODF checks\s+2 / 2 passed", check_text)
+    @test occursin(r"Validated pairs\s+2",
+        sprint(show, MIME"text/plain"(), valid))
     annotated = annotate_flowgates(sys, valid)
     @test isempty(PSY.get_supplemental_attributes(PSY.Outage, sys))
     attribute = only(PSY.get_supplemental_attributes(PSY.FixedForcedOutage, annotated))
@@ -38,6 +43,9 @@ end
         target = joinpath(directory, "bundle with spaces")
         bundle = export_flowgates(sys, valid; directory = target)
         @test isfile(get_system_path(bundle))
+        bundle_text = sprint(show, MIME"text/plain"(), bundle)
+        @test occursin(get_system_path(bundle), bundle_text)
+        @test occursin(r"Manifest rows\s+2", bundle_text)
         @test Set(get_manifest(bundle).monitor_uuid) ==
               Set(get_selected_pairs(valid).monitor_uuid)
         reloaded = PSY.System(get_system_path(bundle); time_series_read_only = true)

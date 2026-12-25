@@ -45,7 +45,58 @@ get_mw_tolerance
 get_coefficient_tolerance
 ```
 
+### REPL display examples
+
+Enter a value without a trailing semicolon, or call `display(value)`, to
+see its plain-text summary. For example:
+
+```text
+julia> LODFScreening(; denominator_tolerance = 1e-5)
+LODFScreening
+  Denominator tolerance        1.0e-5 (dimensionless)
+
+julia> CircuitFilter(; min_kv = 230, areas = ["Area 1"])
+CircuitFilter
+  Selector                     none
+  Circuit types                Line, MonitoredLine
+  Voltage floor                230.0 kV
+  Allowlist                    unrestricted
+  Areas                        "Area 1"
+
+julia> Tolerances(; mw_tolerance = 0.002)
+Tolerances
+  Flow tolerance               0.002 MW
+  Coefficient tolerance        1.0e-8 (dimensionless)
+```
+
 ## Screening results
+
+Display a [`ScreeningResult`](@ref) in the Julia REPL to see its settings,
+coverage, and counts of excluded circuits by role and reason. A circuit
+excluded in both roles counts once in each role. Use the getters below
+to inspect the full tables.
+
+For example, the coverage section of `display(result)` can look like this:
+
+```text
+Coverage
+  Source                       saved UC results
+  Hours screened               24 / 24 realized
+  Pairs selected               12 / 1248 evaluated
+  Circuits excluded            outage: 18; monitor: 3
+```
+
+Display the coverage separately to see the first and last screened timestamps.
+They are bounds, not a guarantee that every intervening hour was screened.
+
+```text
+julia> get_coverage(result)
+Coverage
+  Hours screened               24 / 24 realized
+  Pairs selected               12 / 1248 evaluated
+  Circuits excluded            outage: 18; monitor: 3
+  Screened timestamps          2026-01-01T00:00:00 to 2026-01-01T23:00:00
+```
 
 ### [Pair score schema](@id pair-score-schema)
 
@@ -104,6 +155,20 @@ ValidatedSelection
 get_selected_pairs(::ValidatedSelection)
 ```
 
+A passing report and its selection can look like this:
+
+```text
+julia> report
+ValidationReport
+  Status                       :passed
+  Sampled DC checks            4 / 4 passed
+  Selected-pair MODF checks    12 / 12 passed
+
+julia> validated_selection(report)
+ValidatedSelection
+  Validated pairs              12
+```
+
 ## Export
 
 ```@docs
@@ -112,4 +177,13 @@ export_flowgates
 FlowgateBundle
 get_system_path
 get_manifest
+```
+
+After a successful export:
+
+```text
+julia> bundle
+FlowgateBundle
+  System JSON                  /tmp/flowgate-export/system.json
+  Manifest rows                12
 ```
