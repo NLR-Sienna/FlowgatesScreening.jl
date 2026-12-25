@@ -32,6 +32,10 @@ rolling dispatch and solve a downstream security-constrained unit commitment
 (SCUC) model. Archive comparisons remain a test-only benchmark, not an archive
 replay or integrity test suite.
 
+For interactive development, start `julia --project=test` and load
+`using Revise` before `using FlowgatesScreening`. Revise picks up most method
+edits in the running REPL; changes to struct layouts may still require a restart.
+
 The Ubuntu RTS job on pushes to `main` publishes an
 `rts-extension-coverage` artifact with line coverage for `PowerSimulationsExt`.
 When `CODECOV_TOKEN` is configured, it also uploads the same report to Codecov
