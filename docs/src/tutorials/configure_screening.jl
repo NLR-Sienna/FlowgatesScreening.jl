@@ -25,9 +25,12 @@ monitors = CircuitFilter(outages; min_kv = 69)
 # rating by default). This does not alter the UC run or the voltage floors.
 method = LODFScreening()
 tolerances = Tolerances(Tolerances(); mw_tolerance = 0.002)
-println("Outage floor: ", get_min_kv(outages), " kV")
-println("Monitor floor: ", get_min_kv(monitors), " kV")
-println("MW validation tolerance: ", get_mw_tolerance(tolerances), " MW")
+
+# `display` shows the configured values even when this code runs as a script.
+display(outages)
+display(monitors)
+display(method)
+display(tolerances)
 
 # Create the full case and its matching saved UC result in a temporary
 # directory that Julia cleans up at exit. Pass
@@ -37,8 +40,8 @@ sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = t
 run_directory = mktempdir()
 uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
 screen = screen_flowgates(sys, uc; method, outages, monitors, tolerances)
+display(screen)
 effective = get_settings(screen)
-println("Caution fraction: ", effective.caution_fraction)
 println("Native outage selector matches: ", length(effective.outages.matched_uuids))
 println("Native monitor selector matches: ", length(effective.monitors.matched_uuids))
 println("Evaluated pairs: ", get_evaluated_pair_count(get_coverage(screen)))
@@ -46,13 +49,52 @@ display(first(get_exclusions(screen), 5))
 
 # ## Check the result
 #
-# The settings shown by this example are:
+# The configuration values display like this:
 #
 # ```text
-# Outage floor: 115.0 kV
-# Monitor floor: 69.0 kV
-# MW validation tolerance: 0.002 MW
-# Caution fraction: 0.9
+# CircuitFilter
+#   Selector                     "Line"
+#   Circuit types                Line
+#   Voltage floor                115.0 kV
+#   Allowlist                    unrestricted
+#
+# CircuitFilter
+#   Selector                     "Line"
+#   Circuit types                Line
+#   Voltage floor                69.0 kV
+#   Allowlist                    unrestricted
+#
+# LODFScreening
+#   Denominator tolerance        1.0e-6 (dimensionless)
+#
+# Tolerances
+#   Flow tolerance               0.002 MW
+#   Coefficient tolerance        1.0e-8 (dimensionless)
+# ```
+#
+# Compare the two filter displays: the selector is unchanged, but the outage
+# floor is 115 kV and the monitor floor is 69 kV. The result display includes
+# the effective settings and the reasons circuits were not evaluated. Excerpt
+# from one RTS-GMLC run:
+#
+# ```text
+# ScreeningResult
+#
+# Settings
+#   Method                       LODFScreening
+#   [...]
+#   Caution threshold            90.0% of emergency rating (strictly above)
+#   [...]
+#   Effective role floors        outage: 115.0 kV; monitor: 69.0 kV
+#   [...]
+#
+# Exclusions by reason
+#   Role      Reason                           Count
+#   outage    islanding                        2
+#   outage    parallel_circuit                 24
+#   outage    unsupported_type                 15
+#   monitor   parallel_circuit                 24
+#   monitor   unsupported_type                 15
 # ```
 #
 # Matching native UUIDs do not imply equal role eligibility: voltage,

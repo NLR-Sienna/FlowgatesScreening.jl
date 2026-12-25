@@ -115,10 +115,11 @@ if status != :passed
     )
 end
 selection = validated_selection(report)
+display(selection)
 root = mktempdir(pwd(); prefix = "flowgate-export-", cleanup = false)
 bundle = export_flowgates(sys, selection; directory = joinpath(root, "bundle"))
+display(bundle)
 system_path = get_system_path(bundle)
-println("Native system JSON: ", system_path)
 reloaded = PSY.System(system_path)
 println("The reloaded system retains its identity: ",
     IS.get_uuid(reloaded) == IS.get_uuid(sys))
@@ -129,9 +130,21 @@ run_exported_scuc(reloaded, bundle)
 
 # ## Check the result
 #
-# `bundle` is a `FlowgateBundle`. Its system path points to the published
-# JSON and its manifest lists the verified outage/monitor pairs. Check
-# these lines before reusing the bundle:
+# The `ValidatedSelection` and `FlowgateBundle` displays should show the
+# same pair and manifest row counts. `System JSON` points to the published
+# file. For example, one RTS-GMLC run displayed the following (the path
+# varies by run):
+#
+# ```text
+# ValidatedSelection
+#   Validated pairs              345
+#
+# FlowgateBundle
+#   System JSON                  <export directory>/bundle/system.json
+#   Manifest rows                345
+# ```
+#
+# Check these lines before reusing the bundle:
 #
 # ```text
 # Validation status: passed

@@ -25,10 +25,7 @@ uc = tutorial_saved_run(sys, run_directory; horizon = Hour(24))
 selected = screen_flowgates(sys, uc)
 full = screen_flowgates(sys, uc; store_all_pairs = true)
 coverage = get_coverage(full)
-println("Pairs evaluated: ", get_evaluated_pair_count(coverage))
-println("Pairs selected: ", get_selected_pair_count(coverage))
-println("Outage exclusions: ", get_excluded_outage_count(coverage))
-println("Monitor exclusions: ", get_excluded_monitor_count(coverage))
+display(coverage)
 table = get_selected_pairs(selected)
 display(first(table[:, [:outage_uuid, :monitor_uuid, :critical_time, :post_mw, :loading]], 5))
 display(first(get_exclusions(selected), 5))
@@ -39,20 +36,35 @@ println("Retaining all scores does not change the selection: ",
 display(first(scores[.!scores.selected, [:outage, :monitor, :loading]], 3))
 
 report = validate_flowgates(sys, selected)
-println("Validation status: ", get_status(report))
+display(report)
 display(first(get_dc_checks(report), 5))
 display(first(get_modf_checks(report), 5))
 
 # ## Check the result
 #
-# `Retained score rows` should equal `Pairs evaluated`. The line
+# The coverage and validation summaries from one RTS-GMLC run looked like this:
+#
+# ```text
+# Coverage
+#   Hours screened               24 / 24 realized
+#   Pairs selected               342 / 6320 evaluated
+#   Circuits excluded            outage: 41; monitor: 39
+#   Screened timestamps          2020-01-01T00:00:00 to 2020-01-01T23:00:00
+#
+# ValidationReport
+#   Status                       :passed
+#   Sampled DC checks            8 / 8 passed
+#   Selected-pair MODF checks    342 / 342 passed
+# ```
+#
+# `Retained score rows` should equal the evaluated count in `Pairs selected`.
 # `Retaining all scores does not change the selection: true` confirms that
 # retention changes which rows you can inspect, not which pairs are selected.
 # Each unselected score shown has loading at or below the caution fraction.
 # The exclusion table instead lists circuits not evaluated in a role.
 #
 # The last two tables come from the `ValidationReport`: sampled DC checks
-# and MODF coefficient checks. Look for `Validation status: passed` before
+# and MODF coefficient checks. Look for `Status` equal to `:passed` before
 # requesting a validated selection.
 #
 # A below-threshold pair was evaluated; an exclusion was not. An empty
