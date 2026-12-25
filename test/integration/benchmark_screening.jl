@@ -15,7 +15,7 @@ function measure(run, phase)
     return stats.value
 end
 
-sys = tutorial_case()
+sys = PSB.build_system(PSB.PSISystems, "RTS_GMLC_DA_sys"; skip_serialization = true)
 mktempdir() do directory
     uc = measure(:produce_uc) do
         tutorial_saved_run(sys, directory; steps = 2)

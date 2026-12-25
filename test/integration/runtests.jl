@@ -11,6 +11,7 @@ include("test_rts_baseline_uc.jl")
 include("test_rts_screening.jl")
 include("test_rts_validation.jl")
 include("test_rts_system_export.jl")
+include("test_rts_geography.jl")
 include("../regression/test_rts_screening_regression.jl")
 if full
     include("test_rts_scuc_compatibility.jl")
@@ -32,7 +33,7 @@ end
     @testset "Numerical validation" begin
         selection = check_rts_validation(sys, screen)
     end
-    mktempdir() do directory
+    mktempdir() do directory::String
         @testset "Native export and downstream use" begin
             reloaded, manifest = check_rts_system_export(sys, selection; directory)
             if full
@@ -40,6 +41,11 @@ end
                     check_scuc(reloaded, manifest; initial_time = start)
                 end
             end
+        end
+    end
+    mktempdir() do directory::String
+        @testset "Geographical screening on identical dispatch" begin
+            check_rts_geography(sys; start, directory)
         end
     end
     if full

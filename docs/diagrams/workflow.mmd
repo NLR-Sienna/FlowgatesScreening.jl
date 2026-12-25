@@ -4,19 +4,19 @@ sequenceDiagram
     participant FGS as Screening
     participant PF as PowerFlows
     participant PSY as PowerSystems
-    alt Read saved dispatch
+    alt 1. Read saved dispatch
         Caller->>FGS: System and results with receipt
         FGS->>PSI: Read realized branch MW
-    else Run baseline
+    else 1. Run baseline
         Caller->>FGS: System and caller template
         FGS->>PSI: Solve private system and template
         PSI-->>FGS: Realized branch MW
     end
-    FGS-->>Caller: Selected pairs and coverage
-    Caller->>FGS: Request validation
+    FGS-->>Caller: 2. Selected pairs and coverage
+    Caller->>FGS: 3. Request validation
     FGS->>PF: Solve sampled base and outage cases
     FGS-->>Caller: DC and MODF evidence
-    opt Report passed
+    opt 4. Export if report passed
         Caller->>FGS: Request export
         FGS->>PSY: Stage and reload annotated copy
         FGS-->>Caller: Verified system bundle

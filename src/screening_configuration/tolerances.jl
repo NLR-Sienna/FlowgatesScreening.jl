@@ -1,12 +1,20 @@
 """
-    Tolerances(; mw_tolerance = 0.001, coefficient_tolerance = 1e-8) -> Tolerances
-    Tolerances(old::Tolerances; mw_tolerance, coefficient_tolerance) -> Tolerances
+    Tolerances(; mw_tolerance::Real = 0.001, coefficient_tolerance::Real = 1e-8) -> Tolerances
+    Tolerances(old::Tolerances;
+        mw_tolerance::Real = old.mw_tolerance,
+        coefficient_tolerance::Real = old.coefficient_tolerance,
+    ) -> Tolerances
 
 Configure absolute diagnostic tolerances in MW and dimensionless sensitivity
 coefficient units, respectively. Neither alters physical limits. Require both
 values to be finite and positive, otherwise throw `DomainError`.
 
 In the replacement constructor, omitted keywords inherit the original values.
+
+# Fields
+
+ * `mw_tolerance::Float64`: Absolute flow diagnostic tolerance in MW; [`get_mw_tolerance`](@ref).
+ * `coefficient_tolerance::Float64`: Absolute dimensionless coefficient diagnostic tolerance; [`get_coefficient_tolerance`](@ref).
 """
 struct Tolerances
     mw_tolerance::Float64

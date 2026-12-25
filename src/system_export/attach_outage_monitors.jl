@@ -41,6 +41,7 @@ Reject altered selections, mismatched systems, and pre-existing outage data.
 """
 function annotate_flowgates(sys::PSY.System, selection::ValidatedSelection)
     _check_seal(selection)
+    _check_scope_evidence(sys, selection.geography)
     network = _build_network(sys)
     network.system_digest == selection.system_digest ||
         throw(

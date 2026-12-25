@@ -4,6 +4,7 @@ struct ResolvedFilter
     types::Vector{String}
     min_kv::Float64
     allow::Vector{String}
+    geography::Union{Nothing, ResolvedGeography}
 end
 
 struct ScreeningSettings{M <: AbstractScreeningMethod}
@@ -18,7 +19,17 @@ struct ScreeningSettings{M <: AbstractScreeningMethod}
     store_all_pairs::Bool
 end
 
-function _resolve_filter(sys::PSY.System, filter::CircuitFilter)
+_transmission_uuid(branch::PSY.ACTransmission) = IS.get_uuid(branch)
+function _transmission_uuid(component::PSY.Component)
+    throw(
+        ArgumentError(
+            "selector matched non-transmission component $(PSY.get_name(component))",
+        ),
+    )
+end
+
+function _resolve_filter(sys::PSY.System, filter::CircuitFilter;
+    geography::Union{Nothing, ResolvedGeography})
     inventory = PSY.get_components(PSY.ACTransmission, sys)
     known_ids = Set(_circuit_id(branch) for branch in inventory)
     for id in filter.allow
@@ -32,18 +43,33 @@ function _resolve_filter(sys::PSY.System, filter::CircuitFilter)
     end
     uuids = UUID[]
     for match in matches
-        match isa PSY.ACTransmission ||
-            throw(
-                ArgumentError(
-                    "selector matched non-transmission component $(PSY.get_name(match))",
-                ),
-            )
-        push!(uuids, IS.get_uuid(match))
+        push!(uuids, _transmission_uuid(match))
     end
     selector_name = isnothing(selector) ? nothing : String(IS.get_name(selector))
     return ResolvedFilter(selector_name, sort!(unique!(uuids)),
         sort!(unique!(string.(nameof.(filter.types)))), filter.min_kv,
-        sort!(unique(copy(filter.allow))))
+        sort!(unique(copy(filter.allow))), geography)
+end
+
+_geographic_criteria(filter::CircuitFilter) =
+    (; areas = get_areas(filter), load_zones = get_load_zones(filter))
+
+const _RoleGeographicEvidence = NamedTuple{
+    (:outages, :monitors),
+    Tuple{Union{Nothing, _GeographicEvidence},
+        Union{Nothing, _GeographicEvidence}},
+}
+
+_scope_evidence(settings::ScreeningSettings) = _RoleGeographicEvidence((
+    _geographic_evidence(settings.outages.geography),
+    _geographic_evidence(settings.monitors.geography),
+))
+
+function _check_scope_evidence(sys::PSY.System, evidence::_RoleGeographicEvidence)
+    _check_geography(sys, evidence.outages; role = :outage)
+    evidence.outages == evidence.monitors ||
+        _check_geography(sys, evidence.monitors; role = :monitor)
+    return
 end
 
 function _screening_settings(
@@ -71,7 +97,16 @@ function _screening_settings(
         throw(DomainError(min_kv, "min_kv must be finite and nonnegative"))
     missing_emergency_rating in (:normal, :exclude) ||
         throw(ArgumentError("missing_emergency_rating must be :normal or :exclude"))
+    outage_criteria = _geographic_criteria(outages)
+    monitor_criteria = _geographic_criteria(monitors)
+    outage_geography = _resolve_geography(sys, outage_criteria; role = :outage)
+    monitor_geography = if outage_criteria == monitor_criteria
+        outage_geography
+    else
+        _resolve_geography(sys, monitor_criteria; role = :monitor)
+    end
     return ScreeningSettings(method, fraction, collect(screening_windows), kv,
-        _resolve_filter(sys, outages), _resolve_filter(sys, monitors),
+        _resolve_filter(sys, outages; geography = outage_geography),
+        _resolve_filter(sys, monitors; geography = monitor_geography),
         missing_emergency_rating, tolerances, store_all_pairs)
 end

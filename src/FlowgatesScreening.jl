@@ -19,6 +19,7 @@ import PowerSystems as PSY
 
 include("screening_configuration/screening_methods.jl")
 include("screening_configuration/circuit_filters.jl")
+include("screening_configuration/geographic_filters.jl")
 include("screening_configuration/tolerances.jl")
 include("screening_configuration/screening_settings.jl")
 include("network_mapping/circuit_identity.jl")
@@ -38,9 +39,11 @@ include("flowgate_validation/powerflows_fixed_injections.jl")
 include("flowgate_validation/validate_flowgates.jl")
 include("system_export/attach_outage_monitors.jl")
 include("system_export/export_flowgates.jl")
+include("utils/print.jl")
 
 export AbstractScreeningMethod, LODFScreening, CircuitFilter, Tolerances
 export get_denominator_tolerance, get_selector, get_types, get_min_kv, get_allowlist
+export get_areas, get_load_zones
 export get_mw_tolerance, get_coefficient_tolerance
 export AbstractScreeningInput, ScreeningResult, Coverage, screen_flowgates
 export get_branches, get_pair_scores, get_selected_pairs, get_exclusions

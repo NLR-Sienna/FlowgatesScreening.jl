@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph A["Area A"]
+        B1((1)) ---|Both roles| B2((2))
+    end
+    subgraph B["Area B"]
+        B3((3)) ---|Outage only| B4((4))
+    end
+    subgraph C["Area C"]
+        B5((5)) ---|Outage only| B6((6))
+    end
+    B2 -->|Both roles| B3
+    B5 -->|Both roles| B1
+    B4 ---|Outage only| B6

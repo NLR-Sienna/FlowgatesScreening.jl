@@ -13,6 +13,7 @@ include("fixtures/build_triangle_flows.jl")
     @testset "Unit" begin
         include("unit/test_screening_settings.jl")
         include("unit/test_circuit_filters.jl")
+        include("unit/test_geographic_diagrams.jl")
         include("unit/test_input_validation.jl")
         include("unit/test_result_accessors.jl")
         include("unit/test_logging.jl")

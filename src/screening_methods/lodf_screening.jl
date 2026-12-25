@@ -3,7 +3,8 @@
     return orientation * (base + lodf * outage_mw)
 end
 
-function _screen(::LODFScreening, input::RealizedFlows; sys, network, settings)
+function _screen(::LODFScreening, input::RealizedFlows;
+    sys::PSY.System, network::PTDFNetwork, settings::ScreeningSettings)
     input.verified_origin ||
         throw(ArgumentError("realized operating data has no verified origin"))
     input.layout.system_digest == network.system_digest &&
@@ -24,8 +25,13 @@ function _screen(::LODFScreening, input::RealizedFlows; sys, network, settings)
         @warn "Missing B ratings use the nameplate; see get_branches" stage = :screening count =
             n_fallback
     ranking = _rank_pairs(input, circuits; hours, network, settings)
-    branches = _branch_inventory(circuits, network)
+    branches = _branch_inventory(circuits, network; sys)
     coverage = _screening_coverage(input, ranking; hours, excluded)
+    for (role, n_excluded) in
+        ((:outage, coverage.excluded_outages), (:monitor, coverage.excluded_monitors))
+        n_excluded == length(circuits) &&
+            @warn "No eligible circuits for screening role" stage = :screening role
+    end
     digest =
         _screen_digest(input, settings; branches, ranking.scores, exclusions = excluded,
             coverage, ranking.samples)

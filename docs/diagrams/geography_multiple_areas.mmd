@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph A["Area A selected"]
+        B1((1)) ---|Internal| B2((2))
+    end
+    subgraph B["Area B selected"]
+        B3((3)) ---|Internal| B4((4))
+    end
+    subgraph C["Area C outside scope"]
+        B5((5)) ---|Outside scope| B6((6))
+    end
+    B2 -->|Between selected areas| B3
+    B5 -->|Boundary tie| B1
+    B4 -->|Boundary tie| B6

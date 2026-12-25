@@ -9,6 +9,10 @@ main_paths = ["./src", "./test", "./docs/src"]
 for main_path in main_paths
     for (root, dir, files) in walkdir(main_path)
         for f in files
+        if basename(root) == "tutorials" &&
+           (startswith(f, "generated_") || startswith(f, "_run_"))
+            continue
+        end
         @show file_path = abspath(root, f)
         !((occursin(".jl", f) || occursin(".md", f))) && continue
         format(file_path;

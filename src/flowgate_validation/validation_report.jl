@@ -2,19 +2,33 @@
     ValidatedSelection
 
 Bind a selected pair table to the validated source system and passing evidence.
-Obtain this handle through [`validated_selection`](@ref), not from a CSV.
+
+Obtain this handle through [`validated_selection`](@ref), not by constructing it
+directly or reading a CSV. Pass it to [`annotate_flowgates`](@ref) or
+[`export_flowgates`](@ref).
+
+# Fields
+
+ * `pairs::DataFrame`: Validated selected pairs; [`get_selected_pairs(::ValidatedSelection)`](@ref) returns a copy.
+ * `system_digest::String`, `screen_digest::String`, `checks_digest::String`: Internal bindings to the source system, screen, and validation checks.
+ * `geography::_RoleGeographicEvidence`: Internal evidence for the geographic scope.
+ * `seal::String`: Internal integrity check for the selection.
 """
 struct ValidatedSelection
     pairs::DataFrame
     system_digest::String
     screen_digest::String
     checks_digest::String
+    geography::_RoleGeographicEvidence
     seal::String
 
     function ValidatedSelection(pairs::DataFrame, ::Val{:checked};
-        system_digest::String, screen_digest::String, checks_digest::String)
-        seal = _selection_seal(pairs, (system_digest, screen_digest, checks_digest))
-        return new(copy(pairs), system_digest, screen_digest, checks_digest, seal)
+        system_digest::String, screen_digest::String, checks_digest::String,
+        geography::_RoleGeographicEvidence)
+        evidence = deepcopy(geography)
+        seal =
+            _selection_seal(pairs, (system_digest, screen_digest, checks_digest, evidence))
+        return new(copy(pairs), system_digest, screen_digest, checks_digest, evidence, seal)
     end
 end
 
@@ -22,7 +36,18 @@ end
     ValidationReport
 
 Describe the outcome of sampled DC checks and all selected-pair MODF checks.
-Only `:passed` authorizes annotation and export.
+
+Obtain this report from [`validate_flowgates`](@ref). Only `:passed` allows
+extraction of a validated selection. A passing report does not establish
+exhaustive N-1 or AC security.
+
+# Fields
+
+ * `status::Symbol`: Overall validation status; [`get_status`](@ref).
+ * `dc_checks::DataFrame`: Sampled comparisons against independent DC power flows; [`get_dc_checks`](@ref).
+ * `modf_checks::DataFrame`: Native MODF coefficient comparisons for selected pairs; [`get_modf_checks`](@ref).
+ * `selection::Union{Nothing, ValidatedSelection}`: Internally stored selection for a passing report; use [`validated_selection`](@ref) to verify and obtain it.
+ * `screen_digest::String`: Internal binding to the screening result.
 """
 struct ValidationReport
     screen_digest::String
@@ -35,21 +60,30 @@ end
 """
     get_status(report::ValidationReport) -> Symbol
 
-Return `:passed`, `:empty_selection`, `:incomplete`, or `:failed`.
+Return `:passed` when all required checks pass, `:empty_selection` when no
+pairs were selected, `:incomplete` when required evidence is unavailable, or
+`:failed` when a required check fails, for example because a DC solve fails
+or a coefficient comparison exceeds tolerance.
 """
 get_status(report::ValidationReport) = report.status
 
 """
     get_dc_checks(report::ValidationReport) -> DataFrame
 
-Return copied sampled DC comparisons, with signed flows and errors in MW.
+Return a copy of the sampled DC check table. Rows identify the check stratum
+and outcome and, when available, the pair and timestamp, signed flows and
+errors in MW, and predicted and solved violation flags. Unavailable values
+are `missing`; inspect `status` and `reason` before interpreting the numbers.
 """
 get_dc_checks(report::ValidationReport) = copy(report.dc_checks)
 
 """
     get_modf_checks(report::ValidationReport) -> DataFrame
 
-Return copied maximum absolute dimensionless coefficient errors by pair.
+Return a copy of the MODF check table, with one row per selected pair. The
+maximum absolute coefficient error is dimensionless and can be `missing`
+when the comparison could not be made. Inspect `passed` and `reason` for
+the outcome.
 """
 get_modf_checks(report::ValidationReport) = copy(report.modf_checks)
 
@@ -83,7 +117,8 @@ function _write_table!(io::IO, table::DataFrame)
 end
 
 function _check_seal(selection::ValidatedSelection)
-    digests = (selection.system_digest, selection.screen_digest, selection.checks_digest)
+    digests = (selection.system_digest, selection.screen_digest, selection.checks_digest,
+        selection.geography)
     _selection_seal(selection.pairs, digests) == selection.seal ||
         throw(ArgumentError("validated selection was modified; rescreen and validate"))
     return

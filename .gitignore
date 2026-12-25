@@ -41,6 +41,8 @@ docs/site/
 Manifest.toml
 .vscode
 *.h5
+.github/agents/
+.github/skills/
 
 ################################################################################
 #                              Operating systems                               #

@@ -22,20 +22,20 @@ jobs:
         with:
           version: '1'
       - uses: julia-actions/cache@v2
-      - name: Resolve integration environment
-        run: julia --project=test/integration -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
+      - name: Resolve test environment
+        run: julia --project=test -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
       - name: Short RTS screen, validation, and reload
         if: github.event_name == 'pull_request'
-        run: julia --project=test/integration --startup-file=no test/integration/runtests.jl
+        run: julia --project=test --startup-file=no test/integration/runtests.jl
       - name: Rolling RTS and downstream SCUC
         if: github.event_name != 'pull_request' && !(github.event_name == 'push' && matrix.os == 'ubuntu-latest')
-        run: julia --project=test/integration --startup-file=no test/integration/runtests.jl --full
+        run: julia --project=test --startup-file=no test/integration/runtests.jl --full
       - name: Rolling RTS and downstream SCUC with extension coverage
         id: extension-coverage
         if: github.event_name == 'push' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          julia --project=test/integration --startup-file=no \
+          julia --project=test --startup-file=no \
             --code-coverage="@$GITHUB_WORKSPACE" test/integration/runtests.jl --full
       - name: Generate extension LCOV report
         if: steps.extension-coverage.outcome == 'success'
@@ -101,6 +101,6 @@ jobs:
           set -e
           for mode in selected full; do
             for batch in 8 32; do
-              julia --project=test/integration --startup-file=no test/integration/benchmark_screening.jl "$mode" "$batch"
+              julia --project=test --startup-file=no test/integration/benchmark_screening.jl "$mode" "$batch"
             done
           done
